@@ -1,4 +1,12 @@
 :root {
+  color-scheme: light;
+  --wash: #e5e2d8;
+  --panel: #fff;
+  --focus: #2258cb;
+  --link-hover: #b33405;
+  --button-hover: #393b36;
+  --tool-hover: #17191312;
+  --dots: #61504255;
   --paper: #f1efe7;
   --ink: #11110f;
   --muted: #53534d;
@@ -7,6 +15,81 @@
   --mono: var(--font-azeret-mono), monospace;
   --gutter: clamp(22px, 6.5vw, 120px);
   --space: clamp(68px, 8.4vw, 145px);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #171816;
+  --ink: #f6f4ec;
+  --muted: #bdc0b6;
+  --line: #41423c;
+  --wash: #2a2b27;
+  --panel: #454640;
+  --focus: #ffb287;
+  --signal: #ff7843;
+  --link-hover: #ff9366;
+  --button-hover: #e8dfcf;
+  --tool-hover: #ffffff1a;
+  --dots: #dbd8cb72;
+}
+html {
+  background: var(--paper);
+}
+:root[data-theme='dark'] :is(.wordmark, .signature .banner) {
+  filter: grayscale(1) invert(1) contrast(1.18);
+  mix-blend-mode: screen;
+}
+.project-art,
+.stage {
+  background: var(--tint);
+}
+:root[data-theme='dark'] :is(.project-art, .stage) {
+  background: color-mix(in srgb, var(--tint) 18%, #131311);
+  background: radial-gradient(
+    ellipse at 50% 57%,
+    oklch(from var(--tint) 42% calc(c * 1.65) h),
+    oklch(from var(--tint) 29% calc(c * 1.3) h) 78%
+  );
+}
+:root[data-theme='dark'] .grid .round {
+  background: #ffffff1a;
+}
+:root[data-theme='dark'] .grid .work-link:hover .round {
+  color: #151613;
+  background: var(--ink);
+}
+:root[data-theme='dark'] .project-copy p {
+  color: #e2e3dc;
+}
+:root[data-theme='dark'] .story figure > button {
+  background: color-mix(in srgb, var(--tint) 17%, #151513);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.theme-toggle span[title] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+:root[data-theme='dark'] .theme-toggle .moon,
+:root:not([data-theme='dark']) .theme-toggle .sun {
+  display: none;
 }
 * {
   box-sizing: border-box;
@@ -66,10 +149,10 @@ canvas {
 }
 ::selection {
   background: #ffbf9d;
-  color: var(--ink);
+  color: #141310;
 }
 :focus-visible {
-  outline: 3px solid #2258cb;
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
 main:focus {
@@ -80,7 +163,7 @@ main:focus {
   left: 1rem;
   top: 1rem;
   transform: translateY(-180%);
-  background: white;
+  background: var(--panel);
   padding: 12px 16px;
   z-index: 12;
 }
@@ -145,6 +228,7 @@ h2 {
   align-items: center;
 }
 .header {
+  background: var(--paper);
   height: 100px;
   justify-content: space-between;
   position: relative;
@@ -181,7 +265,7 @@ h2 {
   gap: 16px;
   width: fit-content;
   border-radius: 100px;
-  border: 1px solid #bbbbb4;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, var(--paper));
   font-weight: 500;
   letter-spacing: -0.025em;
   transition:
@@ -197,7 +281,7 @@ h2 {
 .button {
   border-color: var(--ink);
   background: var(--ink);
-  color: white;
+  color: var(--paper);
 }
 #menu-toggle {
   display: none;
@@ -267,7 +351,7 @@ h2 {
   content: '';
   position: absolute;
   inset: -8% -5% 1%;
-  background: radial-gradient(circle, #61504255 0.86px, transparent 1px) center / 8px 8px;
+  background: radial-gradient(circle, var(--dots) 0.86px, transparent 1px) center / 8px 8px;
   mask-image: radial-gradient(ellipse 50% 49% at 50% 50%, #000 24%, transparent 100%);
   pointer-events: none;
 }
@@ -298,7 +382,7 @@ h2 {
   justify-content: center;
   gap: 8px;
   white-space: nowrap;
-  color: #555650;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.1;
   font-weight: 500;
@@ -346,12 +430,12 @@ h2 {
   display: none;
 }
 .object-action[aria-pressed='true'] {
-  color: #9d330b;
+  color: var(--link-hover);
 }
 .object-tools .object-action {
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: #14131052;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 4px;
 }
 .object-tools .reset {
@@ -380,14 +464,14 @@ h2 {
   display: flex;
   gap: 3px;
   padding: 3px;
-  background: #e5e2d8;
+  background: var(--wash);
   border-radius: 100px;
 }
 .view-switch button {
   color: var(--muted);
 }
 .view-switch [aria-pressed='true'] {
-  background: white;
+  background: var(--panel);
   color: var(--ink);
   box-shadow: 0 1px 4px #1e1f1917;
 }
@@ -680,9 +764,6 @@ footer h2 {
   letter-spacing: -0.036em;
   max-width: 26ch;
 }
-.case-lead .button {
-  margin-top: 32px;
-}
 .stage {
   grid-column: 2;
   grid-row: 1/3;
@@ -714,99 +795,6 @@ footer h2 {
 .case-facts p {
   margin-top: 13px;
 }
-.chapter {
-  display: grid;
-  grid-template-columns: 33% 60%;
-  gap: 7%;
-  align-items: start;
-  border-top: 1px solid var(--line);
-  padding: calc(var(--space) * 0.68) 0;
-}
-.chapter h2 {
-  font-size: clamp(31px, 3vw, 48px);
-  line-height: 1.09;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-.chapter figure > button {
-  width: 100%;
-  display: block;
-  position: relative;
-  cursor: zoom-in;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1px #19171513,
-    0 12px 25px -13px #19171530;
-}
-.chapter figure > button svg {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: white;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  padding: 9px;
-  box-shadow: 0 2px 12px #0002;
-}
-figcaption {
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--muted);
-  margin-top: 20px;
-}
-html:has(dialog[open]) {
-  overflow: hidden;
-}
-dialog {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: 96vw;
-  max-height: 96dvh;
-}
-dialog::backdrop {
-  background: #12120fe6;
-}
-dialog img {
-  max-height: 91dvh;
-  width: auto;
-  max-width: 94vw;
-}
-dialog button {
-  position: fixed;
-  top: 12px;
-  right: 14px;
-  background: white;
-  color: var(--ink);
-  width: 45px;
-  height: 45px;
-  font-size: 30px;
-  border-radius: 50%;
-  line-height: 1;
-  box-shadow: 0 0 0 1px #2223;
-}
-.next {
-  display: block;
-  border-top: 1px solid var(--line);
-  padding-block: calc(var(--space) * 0.66);
-}
-.next span {
-  color: var(--muted);
-}
-.next strong {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  font-size: clamp(40px, 5.2vw, 88px);
-  line-height: 1.2;
-  letter-spacing: -0.06em;
-}
-.next .arrow {
-  width: 0.9em;
-  height: 0.9em;
-}
 .missing,
 .pending {
   padding-block: var(--space);
@@ -822,21 +810,21 @@ dialog button {
   .email a:hover,
   .next:hover strong,
   summary:hover strong {
-    color: #b33405;
+    color: var(--link-hover);
   }
   .contact-link:hover,
   .work-link:hover .round,
   .email button:hover {
     background: var(--ink);
     border-color: var(--ink);
-    color: white;
+    color: var(--paper);
   }
   .button:hover {
-    background: #393b36;
+    background: var(--button-hover);
   }
   .object-tools button:hover,
   .view-switch [aria-pressed='false']:hover {
-    background: #17191312;
+    background: var(--tool-hover);
   }
   .work-link:hover .project-art .miniature {
     transform: scale(1.065) translateY(-1%);
@@ -867,10 +855,6 @@ dialog button {
   .split {
     grid-template-columns: 28% 1fr;
   }
-  .chapter {
-    grid-template-columns: 37% 58%;
-    gap: 5%;
-  }
   .date {
     font-size: 11px;
   }
@@ -886,15 +870,18 @@ dialog button {
   :root {
     --gutter: max(21px, 5.5vw);
   }
+  .header-actions {
+    gap: 6px;
+  }
   .header {
     height: 80px;
-    gap: 13px;
+    gap: 6px;
   }
   .brand {
     margin-right: auto;
   }
   .wordmark {
-    width: min(37vw, 142px);
+    width: min(34vw, 142px);
   }
   .header nav {
     display: none;
@@ -919,6 +906,7 @@ dialog button {
     display: flex;
   }
   .contact-link {
+    white-space: nowrap;
     min-height: 42px;
     font-size: 14px;
     gap: 6px;
@@ -1059,7 +1047,6 @@ dialog button {
     border-radius: 8px;
   }
   .split,
-  .chapter,
   .case-intro {
     display: block;
   }
@@ -1128,24 +1115,20 @@ dialog button {
   .case-facts h2 {
     margin-top: 37px;
   }
-  .chapter figure {
-    margin-top: 28px;
+}
+@media (max-width: 400px) {
+  .header .contact-link {
+    padding-inline: 12px;
+    font-size: 13px;
   }
-  .chapter p {
-    margin-top: 15px;
+  .header .contact-link svg {
+    display: none;
   }
-  figcaption {
-    font-size: 14px;
-    margin-top: 13px;
+  .header-actions {
+    gap: 5px;
   }
-  dialog {
-    overflow: auto;
-    background: white;
-  }
-  dialog img {
-    min-width: 830px;
-    max-height: none;
-    max-width: none;
+  .wordmark {
+    width: 31vw;
   }
 }
 @media (max-width: 370px) {
@@ -1161,9 +1144,9 @@ dialog button {
     gap: 5px;
   }
   .wordmark {
-    width: 34vw;
+    width: 30vw;
   }
-  .contact-link {
+  .header .contact-link {
     font-size: 13px;
     padding-inline: 10px;
   }
@@ -1211,7 +1194,6 @@ dialog button {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .chapter figure > button,
     .grid.screens .project-art {
       transform-origin: center top;
       animation: open-screen linear both;

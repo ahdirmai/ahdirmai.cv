@@ -50,13 +50,26 @@ async function settle(p) {
       ),
   );
 }
+async function jumpToAnchor(p, link) {
+  const anchor = await link.getAttribute('href');
+  await link.click();
+  await p.waitForFunction((hash) => {
+    const section = document.getElementById(hash.slice(1));
+    if (!section || location.hash !== hash) return false;
+    const inset =
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) +
+      parseFloat(getComputedStyle(section).scrollMarginTop);
+    return Math.abs(section.getBoundingClientRect().top - inset) < 4;
+  }, anchor);
+}
 try {
   const p = await tab();
   await p.goto('/');
   await p.locator('.object[data-ready] canvas').waitFor();
   await audit(p);
   const links = await p.locator('.work-link').evaluateAll((list) => list.map((e) => e.pathname));
-  assert.equal(new Set(links).size, 7);
+  assert.equal(new Set(links).size, 9);
+  assert.ok(links.includes('/work/tatap') && links.includes('/work/ugc-lock'));
   const canvas = p.locator('.object canvas:visible');
   const resting = await capture(canvas);
   for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
@@ -123,7 +136,7 @@ try {
   await p.getByRole('button', { name: 'Screenshot view' }).click();
   await p.locator('.miniature canvas').first().waitFor({ state: 'detached' });
   const covers = p.locator('.screens .work-link img');
-  assert.equal(await covers.count(), 7);
+  assert.equal(await covers.count(), links.length);
   await covers.evaluateAll((images) =>
     Promise.all(
       images.map((img) => {
@@ -139,7 +152,7 @@ try {
   );
   await audit(p);
   await p.getByRole('button', { name: 'List view' }).click();
-  assert.equal(await p.locator('.list .work-link').count(), 7);
+  assert.equal(await p.locator('.list .work-link').count(), links.length);
   await p.getByRole('button', { name: 'Grid view' }).click();
   await p.locator('.work-link').first().click();
   await p.waitForURL('**' + links[0]);
@@ -172,22 +185,69 @@ try {
     assert.ok(!initial.equals(await capture(canvas)), 'Scroll frame must change on ' + url);
     assert.equal(await p.locator('.chapter:visible').count(), 3);
     await audit(p);
-    const shots = await p
-      .locator('figure>button:visible img')
+    const article = p.locator('article.case:visible');
+    const shots = await article
+      .locator('figure>button img')
       .evaluateAll((list) => list.map((i) => i.src));
+    assert.equal(shots.length, 3);
     for (const src of shots) assert.ok((await p.request.get(src)).ok(), src);
-    await p.locator('figure>button:visible').first().click();
+    const chapterNav = article.locator('.story-controls');
+    await jumpToAnchor(p, article.locator('.case-actions .button'));
+    await jumpToAnchor(p, chapterNav.locator('a').nth(1));
+    await article.locator('.chapter:nth-of-type(2)[data-current=true]').waitFor();
+    assert.equal(await chapterNav.locator('a').nth(1).getAttribute('aria-current'), 'step');
+    await article.locator('figure[data-current=true]>button').click();
     await p.locator('dialog[open] img').first().waitFor();
+    const viewer = p.getByRole('dialog');
+    const current = viewer.locator('img');
+    assert.equal(await current.evaluate((img) => img.src), shots[1]);
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction((src) => document.querySelector('dialog[open] img')?.src === src, shots[2]);
+    const expected = ['/work/tatap', '/work/ugc-lock'].includes(url) ? 5 : 3;
+    assert.equal((await viewer.locator('.viewer-top span').innerText()).trim(), '3 / ' + expected);
+    if (expected === 5) {
+      for (let j = 4; j <= 5; j++) {
+        await viewer.getByRole('button', { name: 'Next screenshot' }).click();
+        await current.evaluate((img) => img.decode());
+        assert.ok((await current.getAttribute('src')).includes('/0' + j + '-'));
+      }
+      await audit(p);
+    }
+    await viewer.getByRole('button', { name: 'Next screenshot' }).click();
+    assert.equal(await current.evaluate((img) => img.src), shots[0]);
+    await viewer.getByRole('button', { name: 'Zoom in' }).click();
+    await settle(p);
+    assert.ok(await viewer.locator('.viewer-image').evaluate((el) => el.scrollWidth > el.clientWidth));
+    await viewer.getByRole('button', { name: 'Fit screenshot' }).click();
     await p.keyboard.press('Escape');
     assert.equal(await p.locator('dialog[open]').count(), 0);
     await checkBounds(p);
-    console.log(url, '3D scroll, images, lightbox OK');
+    console.log(url, '3D scroll, chapter links, ' + expected + ' screens, keyboard and zoom OK');
   }
   await p.close();
 
-  const mobile = await tab({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobile = await tab({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+  });
   await mobile.goto('/');
   await mobile.locator('.object[data-ready] canvas').waitFor();
+  const mode = () => mobile.locator('html').getAttribute('data-theme');
+  assert.equal(await mode(), 'dark');
+  await mobile.emulateMedia({ colorScheme: 'light' });
+  await mobile.waitForSelector('html[data-theme=light]');
+  await mobile.emulateMedia({ colorScheme: 'dark' });
+  await mobile.waitForSelector('html[data-theme=dark]');
+  await mobile.getByRole('button', { name: 'Switch to light mode' }).tap();
+  assert.equal(await mode(), 'light');
+  await mobile.reload();
+  await mobile.locator('.object[data-ready] canvas').waitFor();
+  assert.equal(await mode(), 'light');
+  await mobile.getByRole('button', { name: 'Switch to dark mode' }).tap();
+  await mobile.emulateMedia({ colorScheme: 'light' });
+  assert.equal(await mode(), 'dark');
   await mobile.locator('.switch-screen').tap();
   assert.equal(await mobile.locator('.switch-screen').getAttribute('aria-pressed'), 'true');
   await mobile.locator('.switch-screen').tap();
@@ -200,15 +260,39 @@ try {
   for (const url of ['/', ...links]) {
     await mobile.goto(url);
     await mobile.locator('.object[data-ready] canvas').waitFor();
+    assert.equal(await mode(), 'dark');
+    await audit(mobile);
     for (const width of [320, 390, 768, 1024]) {
       await mobile.setViewportSize({ width, height: 844 });
       await settle(mobile);
       await checkBounds(mobile);
     }
     await mobile.setViewportSize({ width: 390, height: 844 });
+    if (url === '/work/tatap' || url === '/work/ugc-lock') {
+      await mobile.locator('.show-gallery').tap();
+      const viewer = mobile.getByRole('dialog');
+      await viewer.locator('img').waitFor();
+      const initial = await viewer.locator('img').getAttribute('src');
+      const cdp = await mobile.context().newCDPSession(mobile);
+      for (const [i, x] of [300, 260, 210, 160, 100, 60].entries()) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x, y: 405, id: 1 }],
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+      await settle(mobile);
+      assert.notEqual(
+        await viewer.locator('img').getAttribute('src'),
+        initial,
+        'Touch swipe should change the screenshot',
+      );
+      await viewer.getByRole('button', { name: 'Close screenshot' }).tap();
+    }
   }
   await mobile.close();
-  console.log('Mobile navigation, experience, widths 320–1024 OK');
+  console.log('Light and dark modes, persistence, touch navigation, swipe, widths 320–1024 OK');
   const quiet = await tab({ reducedMotion: 'reduce' });
   for (const url of ['/', ...links]) {
     await quiet.goto(url);

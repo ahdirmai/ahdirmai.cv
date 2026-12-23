@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { projects, projectPath } from '@/data/site';
 import { Arrow } from '@/components/Icons';
 import { ObjectView } from '@/components/ObjectView';
-import { Screen } from '@/components/Screen';
+import { Walkthrough } from '@/components/Walkthrough';
 import sizes from '../../../../public/work/sizes.json';
 
 type Props = PageProps<'/work/[slug]'>;
@@ -46,13 +48,48 @@ async function Study({ params }: Pick<Props, 'params'>) {
   if (index < 0) notFound();
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+  const previous = projects[(index + projects.length - 1) % projects.length];
+
+  function image(file: string, heading: string, caption: string) {
+    const src = '/work/' + slug + '/' + file + '.webp';
+    const dimensions = sizes[src as keyof typeof sizes];
+    if (!dimensions) throw new Error('Missing screenshot dimensions for ' + src);
+    return { src, heading, caption, ...dimensions };
+  }
+  const chapters = project.chapters.map(([heading, text, file, caption]) => ({
+    ...image(file, heading, caption),
+    text,
+  }));
+  const extras =
+    project.extraScreens?.map(([file, heading, caption]) => image(file, heading, caption)) ?? [];
 
   return (
-    <article className="case shell">
-      <Link href="/#work" className="back">
-        <Arrow direction="left" />
-        All work
-      </Link>
+    <article className="case shell" style={{ '--tint': project.tint } as CSSProperties}>
+      <nav className="case-nav" aria-label="Project navigation">
+        <Link href="/#work" className="back">
+          <Arrow direction="left" />
+          All work
+        </Link>
+        <div>
+          <Link
+            href={projectPath(previous.slug)}
+            aria-label={'Previous project, ' + previous.title}
+            title={previous.title}
+          >
+            <Arrow direction="left" />
+          </Link>
+          <span>
+            {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+          </span>
+          <Link
+            href={projectPath(next.slug)}
+            aria-label={'Next project, ' + next.title}
+            title={next.title}
+          >
+            <Arrow direction="right" />
+          </Link>
+        </div>
+      </nav>
       <section className="case-intro">
         <div className="case-lead">
           <p className="role">
@@ -64,13 +101,18 @@ async function Study({ params }: Pick<Props, 'params'>) {
             <span>.</span>
           </h1>
           <p>{project.summary}</p>
-          {project.website && (
-            <a className="button" href={project.website}>
-              Visit website <Arrow />
+          <div className="case-actions">
+            <a href={'#' + slug + '-walkthrough'} className="button">
+              Explore the product <Arrow direction="down" />
             </a>
-          )}
+            {project.website && (
+              <a className="visit" href={project.website}>
+                Visit website <Arrow />
+              </a>
+            )}
+          </div>
         </div>
-        <div className="stage" style={{ background: project.tint }}>
+        <div className="stage">
           <ObjectView key={slug} model={project.model} description={project.object} />
         </div>
         <div className="case-facts">
@@ -92,24 +134,15 @@ async function Study({ params }: Pick<Props, 'params'>) {
           <p>{project.outcome}</p>
         </div>
       </section>
-      {project.chapters.map(([heading, text, file, caption]) => {
-        const src = '/work/' + slug + '/' + file + '.webp';
-        const dimensions = sizes[src as keyof typeof sizes];
-        return (
-          <section className="chapter" key={file}>
-            <div>
-              <h2>{heading}</h2>
-              <p>{text}</p>
-            </div>
-            <Screen src={src} caption={caption} {...dimensions} />
-          </section>
-        );
-      })}
+      <Walkthrough key={slug} slug={slug} chapters={chapters} extras={extras} />
       <Link className="next" href={projectPath(next.slug)}>
-        <span>Next project</span>
-        <strong>
-          {next.title} <Arrow direction="right" />
-        </strong>
+        <div>
+          <span>Next project</span>
+          <strong>
+            {next.title} <Arrow direction="right" />
+          </strong>
+        </div>
+        <Image alt="" width={1200} height={1000} src={'/objects/' + next.model + '.webp'} unoptimized />
       </Link>
     </article>
   );

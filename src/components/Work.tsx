@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Model } from '@/objects/studio';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -112,7 +112,7 @@ export function Work({ items }: { items: Preview[] }) {
         {items.map((p) => (
           <li key={p.slug}>
             <Link href={'/work/' + p.slug} className="work-link" prefetch={false}>
-              <div className="project-art" style={{ background: p.tint }}>
+              <div className="project-art" style={{ '--tint': p.tint } as CSSProperties}>
                 <div className="miniature" data-model={view === 'grid' ? p.model : undefined}>
                   <Image
                     src={view === 'screens' ? p.cover : '/objects/' + p.model + '.webp'}

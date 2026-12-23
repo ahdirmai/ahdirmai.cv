@@ -1,9 +1,10 @@
 import * as T from 'three';
 import { computer } from './computer';
 import { board, books, calculator, cards, player, printer, washer } from './products';
+import { kiosk, padlock } from './devices';
 import { shadow } from './parts';
 
-const models = { computer, printer, player, washer, cards, board, calculator, books };
+const models = { computer, printer, player, washer, cards, board, calculator, books, kiosk, padlock };
 export type Model = keyof typeof models;
 
 export function studio(canvas: HTMLCanvasElement, model: Model, banner?: HTMLImageElement) {
@@ -62,6 +63,8 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
   const desktop = model === 'computer';
   const yaw = {
     computer: -0.49,
+    kiosk: -0.52,
+    padlock: -0.47,
     printer: -0.53,
     player: 0.45,
     washer: -0.49,
@@ -96,6 +99,8 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
   const origin = center.getCenter(new T.Vector3()).multiplyScalar(-scale);
   const lift = {
     computer: 0,
+    kiosk: 0,
+    padlock: 0.185,
     printer: 0.46,
     player: 0,
     washer: 0,
@@ -106,6 +111,8 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
   }[model];
   const zoomOut = {
     computer: 0.065,
+    kiosk: 0.035,
+    padlock: 0.11,
     printer: 0.18,
     player: 0.02,
     washer: 0.03,

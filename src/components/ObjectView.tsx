@@ -6,6 +6,8 @@ import type { Model } from '@/objects/studio';
 
 const actions: Record<Model, string> = {
   computer: 'Switch screen',
+  kiosk: 'Run scan',
+  padlock: 'Open lock',
   printer: 'Print receipt',
   player: 'Spin reels',
   washer: 'Run cycle',

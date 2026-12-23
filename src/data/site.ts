@@ -54,11 +54,102 @@ type Project = {
   summary: string;
   outcome: string;
   website?: string;
+  extraScreens?: [file: string, heading: string, caption: string][];
   chapters: [string, string, string, string][];
 };
 
-// Descriptions and evidence come from the seven project notes under src/content/work.
+// Descriptions and evidence come from the project notes under src/content/work.
 export const projects: Project[] = [
+  {
+    slug: 'tatap',
+    title: 'TATAP',
+    category: 'School attendance',
+    highlight: 'From the school gate to each lesson',
+    model: 'kiosk',
+    object: 'An illustrated TATAP attendance kiosk with a moving scan line',
+    tint: '#dde9d3',
+    role: 'Full-stack development',
+    stack: 'Laravel, React, Inertia, PostgreSQL, pgvector, Rust',
+    summary:
+      'A student can arrive at school and still miss a class. TATAP gives staff a way to spot that gap.',
+    extraScreens: [
+      [
+        '04-landing',
+        'Introducing TATAP',
+        'The public site introduces school attendance and parent updates.',
+      ],
+      [
+        '05-showcase',
+        'From gate to parent',
+        'An illustration on the marketing site shows an example kiosk scan and a parent notification.',
+      ],
+    ],
+    chapters: [
+      [
+        'Start with the school day',
+        'School leaders need to see what changed this morning. I separated attendance, late arrivals and missed lessons, then placed the weekly trend next to the breakdown by grade. Staff can start with the school and narrow the question to one group.',
+        '01-dashboard',
+        'The demo school shows seven of eight students present. All records are synthetic.',
+      ],
+      [
+        'Follow an arrival',
+        'A gate scan records a time, a direction and a method. I put late arrivals that still need an explanation beside the live log. During an outage the kiosk queues supported events in IndexedDB for later sync. Dynamic QR check-in needs a connection.',
+        '02-gate',
+        'The gate monitor separates recent scans from late arrivals awaiting a reason.',
+      ],
+      [
+        'Explain the warning',
+        'An alert alone gives a homeroom teacher little to act on. I put each trigger beside its semester threshold so a teacher can see whether an absence, repeated lateness or a missed lesson needs a conversation.',
+        '03-early-warning',
+        'The two flagged students in this demo both crossed the points threshold.',
+      ],
+    ],
+    outcome:
+      'In the local demo, staff could trace a daily attendance count to individual gate events and review two flagged records. The walkthrough uses sample data throughout.',
+  },
+  {
+    slug: 'ugc-lock',
+    title: 'UGC Lock',
+    category: 'Creator publishing',
+    highlight: 'Trace downloads back to a post',
+    model: 'padlock',
+    object: 'A yellow UGC Lock padlock with a pivoting metal shackle',
+    tint: '#ece6d8',
+    role: 'Full-stack development',
+    stack: 'Next.js, React, TypeScript, Express, MySQL',
+    summary:
+      'One kit can appear in several social posts. UGC Lock shows creators which post led to a download.',
+    extraScreens: [
+      ['04-themes', 'Theme gallery', 'The theme gallery compares layouts using the same example kit.'],
+      [
+        '05-landing',
+        'Introducing UGC Lock',
+        'The public site demonstrates the visitor experience with a sample drop.',
+      ],
+    ],
+    chapters: [
+      [
+        'Build a drop once',
+        'I put the editor and live preview side by side. Creators can add a file, write a Markdown guide and map the posts that announce it. Nine layouts share that content, so trying a different theme keeps the work intact.',
+        '01-editor',
+        'The creator edits Frame Study Kit while previewing the Noir layout.',
+      ],
+      [
+        'Show what’s inside',
+        'Before visitors take any action, they can inspect the file list. They then paste the source post, click Follow and open the kit. The app records a click. It cannot confirm that someone followed the creator on X or Threads.',
+        '02-reference',
+        'The public page pairs the file contents with the three steps to access the kit.',
+      ],
+      [
+        'Count each step',
+        'I kept page views, matched links, follow clicks, unlocks and completed downloads separate. A creator can compare these events by drop or by post and see where the path to the file breaks down.',
+        '03-funnel',
+        'A local test recorded two views and one download. These are event counts, not unique visitors.',
+      ],
+    ],
+    outcome:
+      'I published a sample kit locally and followed it through to a completed download. The funnel linked that download to its source post. All counts shown here come from that test.',
+  },
   {
     slug: 'kassapos',
     title: 'KassaPOS',

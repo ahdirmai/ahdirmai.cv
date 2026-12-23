@@ -21,7 +21,18 @@ try {
     await route.fulfill({ contentType: 'application/javascript', body: code });
   });
   await page.goto('http://studio.local/');
-  const names = ['computer', 'printer', 'player', 'washer', 'cards', 'board', 'calculator', 'books'];
+  const names = [
+    'computer',
+    'printer',
+    'player',
+    'washer',
+    'cards',
+    'board',
+    'calculator',
+    'books',
+    'kiosk',
+    'padlock',
+  ];
   await mkdir('public/objects', { recursive: true });
   for (const model of names) {
     if (process.argv.length > 2 && !process.argv.slice(2).includes(model)) continue;

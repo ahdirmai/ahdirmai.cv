@@ -9,7 +9,7 @@ try {
   await page.goto(process.env.PORTFOLIO_URL || 'http://127.0.0.1:3000');
   await page.addStyleTag({
     content: `
-    .header nav,.header .contact-link,.actions,.work,.split,footer,#menu-toggle {display:none}
+    .header nav,.header .header-actions,.actions,.work,.split,footer,#menu-toggle {display:none}
     .header{height:110px}
     .hero{height:465px;padding:0}
     .role,.intro{font-size:21px}

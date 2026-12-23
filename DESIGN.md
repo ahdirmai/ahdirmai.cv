@@ -25,7 +25,9 @@ experience and roles
 about and contact
 ```
 
-Case studies pair a project-specific model with a short summary. Follow with the engineering decision, evidence, product screenshots and links to continue browsing. The object moves with scroll, without capturing wheel or vertical touch gestures.
+The dark theme pairs charcoal #171816 with warm white #f6f4ec and orange #ff7843. The product backdrops keep their original hues at lower lightness. The screenshot viewer uses a solid charcoal backdrop in both themes to keep text legible over light pages.
+
+Case studies pair a project-specific model with a short summary. Follow with the engineering decision, evidence, product screenshots and links to continue browsing. The object moves with scroll, without capturing wheel or vertical touch gestures. A three-part walkthrough connects the explanation to the corresponding screenshot. The reading column stays in document order on small screens and with reduced motion.
 
 ## References and interaction
 

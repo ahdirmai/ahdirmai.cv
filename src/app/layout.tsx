@@ -4,8 +4,16 @@ import { Footer } from '@/components/Footer';
 import { site } from '@/data/site';
 import { switzer, azeretMono } from './fonts';
 import './globals.css';
+import './detail.css';
 
 const title = site.name + ' | ' + site.role;
+// Apply the saved preference before the first paint, even on a direct case-study link.
+const themeScript = `(() => {
+  let saved;
+  try { saved = localStorage.getItem('portfolio-theme'); } catch {}
+  document.documentElement.dataset.theme = saved === 'dark' || saved === 'light'
+    ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+})();`;
 const banner = {
   url: '/brand/banner.png',
   width: 1200,
@@ -35,7 +43,10 @@ const person = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={switzer.variable + ' ' + azeretMono.variable}>
+    <html lang="en" className={switzer.variable + ' ' + azeretMono.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content
