@@ -15,7 +15,7 @@ const themeScript = `(() => {
     ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 })();`;
 const banner = {
-  url: '/brand/banner.png',
+  url: site.url + '/brand/banner.png',
   width: 1200,
   height: 630,
   alt: 'ahdirmai.id — From Ideas To Solution, since 2022',

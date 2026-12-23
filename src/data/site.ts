@@ -3,7 +3,7 @@ import type { Model } from '@/objects/studio';
 export const site = {
   name: 'Ridha Fahmi Junaidi',
   role: 'Software Engineer',
-  url: 'https://ahdirmai.cv',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ahdirmai.cv',
   email: 'ridhofahmij225@gmail.com',
   github: 'https://github.com/ahdirmai',
   description:

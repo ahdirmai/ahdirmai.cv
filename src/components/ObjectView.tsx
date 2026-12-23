@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/data/public-path';
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import type { Model } from '@/objects/studio';
@@ -19,7 +20,7 @@ const actions: Record<Model, string> = {
 
 async function getBanner() {
   const banner = new window.Image();
-  banner.src = '/brand/banner.png';
+  banner.src = publicPath('/brand/banner.png');
   return banner.decode().then(
     () => banner,
     () => undefined,
@@ -234,7 +235,7 @@ export function ObjectView({ model, description }: { model: Model; description: 
   return (
     <div className="object" ref={host}>
       <Image
-        src={'/objects/' + model + '.webp'}
+        src={publicPath('/objects/' + model + '.webp')}
         alt={description}
         width={1200}
         height={1000}

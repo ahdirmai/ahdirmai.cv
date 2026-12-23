@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/data/public-path';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Model } from '@/objects/studio';
 import Image from 'next/image';
@@ -116,7 +117,7 @@ export function Work({ items }: { items: Preview[] }) {
               <div className="project-art" style={{ '--tint': p.tint } as CSSProperties}>
                 <div className="miniature" data-model={view === 'grid' ? p.model : undefined}>
                   <Image
-                    src={view === 'screens' ? p.cover : '/objects/' + p.model + '.webp'}
+                    src={publicPath(view === 'screens' ? p.cover : '/objects/' + p.model + '.webp')}
                     alt=""
                     width={1200}
                     height={view === 'screens' ? 750 : 1000}

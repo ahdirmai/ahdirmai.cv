@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/data/public-path';
 import { useState } from 'react';
 import { site } from '@/data/site';
 import Image from 'next/image';
@@ -47,7 +48,7 @@ export function Footer() {
         </div>
         <Image
           className="banner"
-          src="/brand/banner.png"
+          src={publicPath('/brand/banner.png')}
           width={1200}
           height={630}
           unoptimized

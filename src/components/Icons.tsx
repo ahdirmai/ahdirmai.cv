@@ -1,3 +1,4 @@
+import { publicPath } from '@/data/public-path';
 export function Arrow({ direction = 'out' }: { direction?: 'down' | 'up' | 'out' | 'right' | 'left' }) {
   return (
     <svg
@@ -22,10 +23,10 @@ export function Wordmark() {
   return (
     <svg className="wordmark" viewBox="0 0 328 94" aria-hidden="true" width="164" height="47">
       <svg viewBox="113 249 71 94" width="71" height="94" overflow="hidden">
-        <image href="/brand/ahdirmai.png" width="540" height="675" />
+        <image href={publicPath('/brand/ahdirmai.png')} width="540" height="675" />
       </svg>
       <svg x="89" y="25" viewBox="188 259 239 43" width="239" height="43" overflow="hidden">
-        <image href="/brand/ahdirmai.png" width="540" height="675" />
+        <image href={publicPath('/brand/ahdirmai.png')} width="540" height="675" />
       </svg>
     </svg>
   );

@@ -1,3 +1,4 @@
+import { publicPath } from '@/data/public-path';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
@@ -55,7 +56,7 @@ async function Study({ params }: Pick<Props, 'params'>) {
     const src = '/work/' + slug + '/' + file + '.webp';
     const dimensions = sizes[src as keyof typeof sizes];
     if (!dimensions) throw new Error('Missing screenshot dimensions for ' + src);
-    return { src, heading, caption, ...dimensions };
+    return { src: publicPath(src), heading, caption, ...dimensions };
   }
   const chapters = project.chapters.map(([heading, text, file, caption]) => ({
     ...image(file, heading, caption),
@@ -147,7 +148,13 @@ async function Study({ params }: Pick<Props, 'params'>) {
             {next.title} <Arrow direction="right" />
           </strong>
         </div>
-        <Image alt="" width={1200} height={1000} src={'/objects/' + next.model + '.webp'} unoptimized />
+        <Image
+          alt=""
+          width={1200}
+          height={1000}
+          src={publicPath('/objects/' + next.model + '.webp')}
+          unoptimized
+        />
       </Link>
     </article>
   );
