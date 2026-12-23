@@ -76,6 +76,42 @@ async function openNextProject(page, url, touch = false) {
   await settle(page);
   assert.equal(await page.evaluate(() => scrollY), 0, 'Next project should open at the top of ' + url);
 }
+
+async function inkWidth(mark) {
+  return mark.evaluate((node) => parseFloat(getComputedStyle(node).backgroundSize));
+}
+
+async function checkHomeMotion(page) {
+  const intro = page.locator('.intro');
+  const marks = intro.locator('mark');
+  assert.deepEqual(await marks.allTextContents(), ['software', 'AI tools', 'automation']);
+  const at = async (top) => {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await settle(page);
+  };
+  assert.equal(await inkWidth(marks.first()), 0);
+  await at(48);
+  const partial = await inkWidth(marks.first());
+  assert.ok(partial > 0 && partial < 100);
+  assert.equal(await inkWidth(marks.last()), 0, 'The last phrase should wait for more scroll');
+  await at(180);
+  assert.equal(await inkWidth(marks.last()), 100);
+  const tile = page.locator('.projects > li').first();
+  const y = await tile.evaluate((el) => el.offsetTop);
+  const viewport = page.viewportSize().height;
+  const shift = () => tile.evaluate((el) => getComputedStyle(el).translate);
+  await at(y - viewport * 0.84);
+  const entering = await shift();
+  await at(y - viewport * 0.4);
+  const reading = await shift();
+  assert.notEqual(entering, reading);
+  assert.equal(await inkWidth(tile.locator('mark')), 100);
+  await at(y + (await tile.boundingBox()).height * 0.7);
+  assert.notEqual(await shift(), reading);
+  await at(0);
+  assert.equal(await inkWidth(marks.first()), 0, 'Reverse scroll should clear the sweep');
+}
+
 try {
   const p = await tab();
   await p.goto('/');
@@ -84,6 +120,11 @@ try {
   const links = await p.locator('.work-link').evaluateAll((list) => list.map((e) => e.pathname));
   assert.equal(new Set(links).size, 9);
   assert.ok(links.includes('/work/tatap') && links.includes('/work/ugc-lock'));
+  assert.ok(links.includes('/work/online-shop') && !links.includes('/work/pos-custom'));
+  const legacy = await p.request.get('/work/pos-custom', { maxRedirects: 0 });
+  assert.equal(legacy.status(), 308);
+  assert.equal(new URL(legacy.headers().location, baseURL).pathname, '/work/online-shop');
+  await checkHomeMotion(p);
   const canvas = p.locator('.object canvas:visible');
   const resting = await capture(canvas);
   for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
@@ -189,6 +230,11 @@ try {
       'Stay at the top after loading the model on ' + url,
     );
     const initial = await capture(canvas);
+    const lead = p.locator('.case:visible .case-lead mark');
+    assert.equal(await inkWidth(lead), 0, 'Intro emphasis starts clear on ' + url);
+    assert.equal(await p.locator('.case:visible .case-facts mark').count(), 1);
+    assert.equal(await p.locator('.case:visible .chapter p mark').count(), 3);
+    assert.ok(!(await p.locator('meta[name="description"]').getAttribute('content')).includes('=='));
     await p.locator('.case:visible .object-action').click();
     await p.waitForTimeout(640);
     assert.ok(!initial.equals(await capture(canvas)), 'Play action should move the model on ' + url);
@@ -198,6 +244,7 @@ try {
     await p.evaluate(() => window.scrollTo({ top: 323, behavior: 'instant' }));
     await settle(p);
     assert.ok(!initial.equals(await capture(canvas)), 'Scroll frame must change on ' + url);
+    assert.equal(await inkWidth(lead), 100);
     assert.equal(await p.locator('.chapter:visible').count(), 3);
     await audit(p);
     const article = p.locator('article.case:visible');
@@ -218,14 +265,18 @@ try {
     assert.equal(await current.evaluate((img) => img.src), shots[1]);
     await p.keyboard.press('ArrowRight');
     await p.waitForFunction((src) => document.querySelector('dialog[open] img')?.src === src, shots[2]);
-    const expected = ['/work/tatap', '/work/ugc-lock'].includes(url) ? 5 : 3;
+    const expected = ['/work/tatap', '/work/ugc-lock', '/work/online-shop'].includes(url) ? 5 : 3;
     assert.equal((await viewer.locator('.viewer-top span').innerText()).trim(), '3 / ' + expected);
     if (expected === 5) {
-      for (let j = 4; j <= 5; j++) {
+      const gallery = new Set(shots);
+      for (let j = 4; j <= expected; j++) {
         await viewer.getByRole('button', { name: 'Next screenshot' }).click();
         await current.evaluate((img) => img.decode());
-        assert.ok((await current.getAttribute('src')).includes('/0' + j + '-'));
+        const imageURL = await current.evaluate((img) => img.src);
+        assert.ok(new URL(imageURL).pathname.startsWith(url + '/'));
+        gallery.add(imageURL);
       }
+      assert.equal(gallery.size, expected);
       await audit(p);
     }
     await viewer.getByRole('button', { name: 'Next screenshot' }).click();
@@ -284,7 +335,7 @@ try {
       await checkBounds(mobile);
     }
     await mobile.setViewportSize({ width: 390, height: 844 });
-    if (url === '/work/tatap' || url === '/work/ugc-lock') {
+    if (url === '/work/tatap' || url === '/work/ugc-lock' || url === '/work/online-shop') {
       await mobile.locator('.show-gallery').tap();
       const viewer = mobile.getByRole('dialog');
       await viewer.locator('img').waitFor();
@@ -317,6 +368,19 @@ try {
     await settle(quiet);
     assert.equal(await quiet.locator('canvas').count(), 0);
     assert.equal(await quiet.locator('.object-tools').isVisible(), false);
+    assert.ok(
+      await quiet
+        .locator('mark')
+        .evaluateAll(
+          (marks) =>
+            marks.length > 0 &&
+            marks.every(
+              (mark) =>
+                getComputedStyle(mark).animationName === 'none' &&
+                parseFloat(getComputedStyle(mark).backgroundSize) === 100,
+            ),
+        ),
+    );
   }
   await quiet.close();
   const saver = await tab();

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ScreenViewer, type Shot } from './Screen';
+import { KeyText } from './KeyText';
 
 export type Chapter = Shot & { text: string };
 
@@ -109,7 +110,9 @@ export function Walkthrough({
             >
               <div>
                 <h3 id={slug + '-heading-' + (i + 1)}>{chapter.heading}</h3>
-                <p>{chapter.text}</p>
+                <p>
+                  <KeyText>{chapter.text}</KeyText>
+                </p>
               </div>
             </section>
             <figure data-current={active === i} data-past={i < active}>

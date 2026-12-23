@@ -13,7 +13,7 @@ const actions: Record<Model, string> = {
   washer: 'Run cycle',
   cards: 'Fan cards',
   board: 'Move task',
-  calculator: 'Key in sale',
+  showroom: 'Test drive',
   books: 'Lift books',
 };
 

@@ -5,6 +5,7 @@ import type { Model } from '@/objects/studio';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Arrow } from './Icons';
+import { KeyText } from './KeyText';
 
 type Preview = {
   title: string;
@@ -125,9 +126,13 @@ export function Work({ items }: { items: Preview[] }) {
               </div>
               <div className="project-copy">
                 <h3>{p.title}</h3>
-                <p>{view === 'list' ? p.category : p.highlight}</p>
+                <p>{view === 'list' ? p.category : <KeyText>{p.highlight}</KeyText>}</p>
               </div>
-              {view === 'list' && <span className="project-result">{p.highlight}</span>}
+              {view === 'list' && (
+                <span className="project-result">
+                  <KeyText>{p.highlight}</KeyText>
+                </span>
+              )}
               <span className="round">
                 <Arrow />
               </span>

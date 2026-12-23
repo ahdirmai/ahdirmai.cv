@@ -12,6 +12,7 @@
   --muted: #53534d;
   --line: #d4d1c6;
   --signal: #ff5924;
+  --marker: #ff8d465e;
   --mono: var(--font-azeret-mono), monospace;
   --gutter: clamp(22px, 6.5vw, 120px);
   --space: clamp(68px, 8.4vw, 145px);
@@ -26,6 +27,7 @@
   --panel: #454640;
   --focus: #ffb287;
   --signal: #ff7843;
+  --marker: #ff792c66;
   --link-hover: #ff9366;
   --button-hover: #e8dfcf;
   --tool-hover: #ffffff1a;
@@ -150,6 +152,48 @@ canvas {
 ::selection {
   background: #ffbf9d;
   color: #141310;
+}
+/* The ink sits inside the line box, so the copy keeps its natural breaks. */
+mark {
+  color: var(--ink);
+  background: linear-gradient(177deg, transparent 6%, var(--marker) 12% 88%, transparent 95%) left 80% /
+    100% 57% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@keyframes ink-sweep {
+  from {
+    background-size: 0% 57%;
+  }
+  to {
+    background-size: 100% 57%;
+  }
+}
+@supports (animation-timeline: view()) and (animation-range: cover 12% cover 40%) {
+  @media (prefers-reduced-motion: no-preference) {
+    mark {
+      animation: ink-sweep ease-out both;
+      animation-timeline: view(block);
+      animation-range: cover 12% cover 40%;
+    }
+    /* Intro copy is already on screen when the page opens. */
+    .intro mark,
+    .case-lead mark {
+      animation-timeline: scroll(root block);
+      animation-range: 0px 105px;
+    }
+    .intro mark:nth-of-type(2) {
+      animation-range: 30px 125px;
+    }
+    .intro mark:nth-of-type(3) {
+      animation-range: 60px 165px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  mark {
+    text-decoration: underline;
+  }
 }
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -491,7 +535,8 @@ h2 {
 }
 .grid .work-link {
   border-radius: 22px;
-  overflow: hidden;
+  /* Clip the artwork without creating a scroll container for the text. */
+  overflow: clip;
 }
 .grid .project-art {
   aspect-ratio: 1.27;
@@ -1173,6 +1218,71 @@ footer h2 {
   .grid .round {
     width: 35px;
     height: 35px;
+  }
+}
+/* Native view timelines reverse on upward scroll. Keep the central reading
+   area still, including the controls and text of any focused component. */
+@keyframes pass-through {
+  entry 0% {
+    translate: 0 var(--enter-distance, 22px);
+    scale: var(--edge-scale, 1);
+  }
+  entry 78%,
+  exit 16% {
+    translate: 0 0;
+    scale: 1;
+  }
+  exit 100% {
+    translate: 0 -16px;
+    scale: var(--edge-scale, 1);
+  }
+}
+@keyframes art-fade {
+  entry 0%,
+  exit 100% {
+    opacity: 0.22;
+  }
+  entry 65%,
+  exit 25% {
+    opacity: 1;
+  }
+}
+@keyframes leave-hero {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -32px;
+  }
+}
+@supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .introduction:not(:focus-within),
+    .hero .object:not(:focus-within) {
+      animation: leave-hero ease-in both;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 100%;
+    }
+    .grid > li {
+      --edge-scale: 0.966;
+      --enter-distance: 38px;
+    }
+    .work-heading:not(:focus-within),
+    .projects > li:not(:focus-within),
+    .career h2,
+    .career details:not(:focus-within),
+    .about > div:first-child,
+    .bio p,
+    main:has(.hero) + footer .signature:not(:focus-within) {
+      animation: pass-through linear both;
+      animation-timeline: view(block);
+    }
+    /* Fade only artwork so labels and controls keep full contrast. */
+    .projects li:not(:focus-within) .miniature,
+    .hero .object:not(:focus-within) :is(canvas, img) {
+      animation: art-fade linear both;
+      animation-timeline: view(block);
+    }
   }
 }
 /* All text is readable without scroll timelines or client JavaScript. */

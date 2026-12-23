@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { projects, projectPath } from '@/data/site';
 import { Arrow } from '@/components/Icons';
+import { KeyText, plainText } from '@/components/KeyText';
 import { ObjectView } from '@/components/ObjectView';
 import { Walkthrough } from '@/components/Walkthrough';
 import sizes from '../../../../public/work/sizes.json';
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return project
     ? {
         title: project.title + ' case study',
-        description: project.summary,
+        description: plainText(project.summary),
         alternates: { canonical: projectPath(slug) },
       }
     : {};
@@ -100,7 +101,9 @@ async function Study({ params }: Pick<Props, 'params'>) {
             {project.title}
             <span>.</span>
           </h1>
-          <p>{project.summary}</p>
+          <p>
+            <KeyText>{project.summary}</KeyText>
+          </p>
           <div className="case-actions">
             <a href={'#' + slug + '-walkthrough'} className="button">
               Explore the product <Arrow direction="down" />
@@ -131,7 +134,9 @@ async function Study({ params }: Pick<Props, 'params'>) {
             </div>
           </dl>
           <h2>Outcome</h2>
-          <p>{project.outcome}</p>
+          <p>
+            <KeyText>{project.outcome}</KeyText>
+          </p>
         </div>
       </section>
       <Walkthrough key={slug} slug={slug} chapters={chapters} extras={extras} />

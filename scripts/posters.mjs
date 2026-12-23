@@ -28,7 +28,7 @@ try {
     'washer',
     'cards',
     'board',
-    'calculator',
+    'showroom',
     'books',
     'kiosk',
     'padlock',

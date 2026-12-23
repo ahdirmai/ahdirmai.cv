@@ -1,10 +1,11 @@
 import * as T from 'three';
 import { computer } from './computer';
-import { board, books, calculator, cards, player, printer, washer } from './products';
+import { board, books, cards, player, printer, washer } from './products';
 import { kiosk, padlock } from './devices';
+import { showroom } from './showroom';
 import { shadow } from './parts';
 
-const models = { computer, printer, player, washer, cards, board, calculator, books, kiosk, padlock };
+const models = { computer, printer, player, washer, cards, board, showroom, books, kiosk, padlock };
 export type Model = keyof typeof models;
 
 export function studio(canvas: HTMLCanvasElement, model: Model, banner?: HTMLImageElement) {
@@ -70,7 +71,7 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
     washer: -0.49,
     board: -0.43,
     cards: 0.45,
-    calculator: -0.48,
+    showroom: 0.697,
     books: -0.54,
   }[model];
   const pitch = desktop ? 0.29 : model === 'books' ? 0.43 : 0.29;
@@ -106,7 +107,7 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
     washer: 0,
     board: 0,
     cards: 0,
-    calculator: 0,
+    showroom: 0,
     books: 0.36,
   }[model];
   const zoomOut = {
@@ -118,7 +119,7 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
     washer: 0.03,
     board: 0.02,
     cards: 0.12,
-    calculator: 0.04,
+    showroom: 0.018,
     books: 0.18,
   }[model];
 
@@ -130,6 +131,12 @@ export function createSubject(model: Model, banner?: HTMLImageElement) {
     const turning = Math.min(1, (1 - Math.cos(turn)) * 3);
     pivot.scale.setScalar(scale * (1 - progress * zoomOut) * (1 - turning * (desktop ? 0.18 : 0.06)));
     pivot.position.copy(origin).multiplyScalar(1 - turning);
+    if (model === 'showroom') {
+      // Track the car partway as it rolls, leaving room to orbit it.
+      pivot.position.x += Math.cos(pivot.rotation.y) * 0.5 * progress * pivot.scale.x;
+      pivot.position.y -=
+        Math.sin(pivot.rotation.y) * Math.sin(pivot.rotation.x) * 0.5 * progress * pivot.scale.x;
+    }
     pivot.position.y += 0.075 - progress * lift;
   }
   const ray = new T.Raycaster();

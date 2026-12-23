@@ -224,45 +224,6 @@ export function board(g: T.Group) {
   };
 }
 
-export function calculator(root: T.Group) {
-  const g = group(root, 0, 1.65, 0);
-  g.rotation.z = 0.105;
-  box(g, '#353b51', 0, 0, 0, 2.479, 3.31, 0.481, 0.184);
-  box(g, '#575f7b', 0, 0, 0.118, 2.478, 3.299, 0.331, 0.159);
-  box(g, ink, 0, 1.05, 0.291, 2.131, 0.749, 0.111, 0.052);
-  box(g, '#bec7ac', 0, 1.05, 0.353, 1.95, 0.594, 0.045);
-  const sequence = [15, 9, 8, 5, 13, 14]; // + 2 1 5 00 =
-  const screens = ['128.500', '128.500 +', '2', '21', '215', '21.500', '150.000'].map((text) =>
-    label(g, text, 0.054, 1.046, 0.386, 1.673, 0.49),
-  );
-  const buttons = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '00', '=', '+'].map(
-    (s, i) => {
-      const button = group(g, -0.775 + (i % 4) * 0.515, 0.341 - Math.floor(i / 4) * 0.508, 0.316);
-      box(
-        button,
-        i === 14 ? orange : i % 4 === 3 ? '#a0a7bd' : sand,
-        0,
-        0,
-        0,
-        0.449,
-        0.434,
-        0.206,
-        0.06,
-      );
-      label(button, s, 0, 0, 0.109, 0.331, 0.26);
-      return button;
-    },
-  );
-  shadow(root, 0, -0.097, 0, 4.18, 1.9, 0.5);
-  return (t: number) => {
-    const frame = t * sequence.length;
-    const pressed = sequence[Math.floor(frame)];
-    const depth = Math.sin(Math.PI * (frame % 1)) ** 2;
-    buttons.forEach((b, i) => (b.position.z = 0.316 - (i === pressed ? 0.11 * depth : 0)));
-    screens.forEach((s, i) => (s.visible = i === Math.round(frame)));
-  };
-}
-
 export function books(g: T.Group) {
   const stack = ['#345b4a', '#ddd0b9', '#f17942'].map((color, i) => {
     const book = group(g, 0, 0.415 + i * 0.777, 0);

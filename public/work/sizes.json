@@ -167,42 +167,6 @@
   "width": 2880,
   "height": 1800
  },
- "/work/pos-custom/01-storefront-home.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/02-storefront-catalog.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/03-admin-dashboard.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/04-pos-cashier.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/05-products-inventory.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/06-reports-sales.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/07-reports-pph23.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/08-receivables-payables.webp": {
-  "width": 2880,
-  "height": 1800
- },
- "/work/pos-custom/09-payment-shipping-settings.webp": {
-  "width": 2880,
-  "height": 1800
- },
  "/work/dml-lms/01-login-portal.webp": {
   "width": 2880,
   "height": 1800
@@ -280,6 +244,26 @@
   "height": 1800
  },
  "/work/ugc-lock/05-landing.webp": {
+  "width": 2880,
+  "height": 1800
+ },
+ "/work/online-shop/01-showroom.webp": {
+  "width": 2880,
+  "height": 1800
+ },
+ "/work/online-shop/02-catalog.webp": {
+  "width": 2880,
+  "height": 1800
+ },
+ "/work/online-shop/03-specifications.webp": {
+  "width": 2880,
+  "height": 1800
+ },
+ "/work/online-shop/04-installments.webp": {
+  "width": 2880,
+  "height": 1800
+ },
+ "/work/online-shop/05-test-drive.webp": {
   "width": 2880,
   "height": 1800
  }
