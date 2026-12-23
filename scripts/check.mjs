@@ -62,6 +62,20 @@ async function jumpToAnchor(p, link) {
     return Math.abs(section.getBoundingClientRect().top - inset) < 4;
   }, anchor);
 }
+async function openNextProject(page, url, touch = false) {
+  const link = page.locator('.next:visible');
+  const title = (await link.locator('strong').innerText()).trim();
+  assert.equal(await link.getAttribute('href'), url);
+  await link.scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(() => scrollY > innerHeight), 'Start near the project footer');
+  if (touch) await link.tap();
+  else await link.click();
+  await page.waitForURL('**' + url);
+  await page.locator('.case-intro:visible h1').filter({ hasText: title }).waitFor();
+  // Check before screenshots or other interactions can scroll the page for us.
+  await settle(page);
+  assert.equal(await page.evaluate(() => scrollY), 0, 'Next project should open at the top of ' + url);
+}
 try {
   const p = await tab();
   await p.goto('/');
@@ -166,13 +180,14 @@ try {
   console.log('Home, drag, keyboard, reset, view switch and return link OK');
   for (const [i, url] of links.entries()) {
     if (!i) await p.goto(url);
-    else {
-      await p.locator('.next:visible').click();
-      await p.waitForURL('**' + url);
-    }
+    else await openNextProject(p, url);
     await p.locator('.case-intro:visible .object[data-ready] canvas').waitFor();
-    await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await settle(p);
+    assert.equal(
+      await p.evaluate(() => scrollY),
+      0,
+      'Stay at the top after loading the model on ' + url,
+    );
     const initial = await capture(canvas);
     await p.locator('.case:visible .object-action').click();
     await p.waitForTimeout(640);
@@ -224,6 +239,7 @@ try {
     await checkBounds(p);
     console.log(url, '3D scroll, chapter links, ' + expected + ' screens, keyboard and zoom OK');
   }
+  await openNextProject(p, links[0]);
   await p.close();
 
   const mobile = await tab({
@@ -290,6 +306,7 @@ try {
       );
       await viewer.getByRole('button', { name: 'Close screenshot' }).tap();
     }
+    if (url === '/work/ugc-lock') await openNextProject(mobile, '/work/kassapos', true);
   }
   await mobile.close();
   console.log('Light and dark modes, persistence, touch navigation, swipe, widths 320–1024 OK');
