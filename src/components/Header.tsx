@@ -1,5 +1,6 @@
 'use client';
 import { site } from '@/data/site';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 function Roll({ children }: { children: string }) {
@@ -16,9 +17,9 @@ export function Header() {
   const onHome = pathname === '/';
   return (
     <header className="header">
-      <a className="header__name draw-underline" href="/" aria-label={`${site.name}, home`}>
+      <Link className="header__name draw-underline" href="/" aria-label={`${site.name}, home`}>
         <span className="roll"><span>{site.name}</span><span aria-hidden="true">{site.name}</span></span>
-      </a>
+      </Link>
       <nav className="header__nav" aria-label="Main">
         <a href={onHome ? '#work' : '/#work'}><Roll>Work</Roll></a>
         <a href={onHome ? '#about' : '/#about'}><Roll>About</Roll></a>

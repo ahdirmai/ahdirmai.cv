@@ -29,19 +29,24 @@ export function Engine({ setup }: { setup?: () => void }) {
       if (mode.current !== 'idle') return;
       mode.current = 'push';
       const href = url.pathname + url.search + url.hash;
-      router.prefetch(href);
+      router.prefetch(href, { kind: 'full' });
       await leave();
       cleanup();
       router.push(href, { scroll: false });
     };
-    const onPop = () => { mode.current = 'pop'; cleanup(); };
+    const onPop = () => {
+      // Hash changes can fire popstate without triggering the pathname effect below.
+      if (location.pathname === pathname) return;
+      mode.current = 'pop';
+      cleanup();
+    };
     document.addEventListener('click', onClick, true);
     addEventListener('popstate', onPop);
     return () => {
       document.removeEventListener('click', onClick, true);
       removeEventListener('popstate', onPop);
     };
-  }, [router]);
+  }, [pathname, router]);
 
   useEffect(() => {
     if (first.current) { first.current = false; return; }
