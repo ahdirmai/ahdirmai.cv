@@ -7,6 +7,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Arrow } from './Icons';
 import { KeyText } from './KeyText';
+import { ObjectPoster } from './ObjectPoster';
+import { localePath, type Locale } from '@/data/locale';
 
 type Preview = {
   title: string;
@@ -17,7 +19,11 @@ type Preview = {
   model: Model;
   tint: string;
 };
-export function Work({ items }: { items: Preview[] }) {
+export function Work({ items, locale }: { items: Preview[]; locale: Locale }) {
+  const id = locale === 'id';
+  const gridLabel = id ? 'Tampilan kisi' : 'Grid view';
+  const screenLabel = id ? 'Tampilan tangkapan layar' : 'Screenshot view';
+  const listLabel = id ? 'Tampilan daftar' : 'List view';
   const [view, setView] = useState<'grid' | 'screens' | 'list'>('grid');
   const grid = useRef<HTMLUListElement>(null);
   useEffect(() => {
@@ -27,6 +33,8 @@ export function Work({ items }: { items: Preview[] }) {
       return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let disposed = false;
+    let visible = false;
+    let loading = false;
     let release: (() => void) | undefined;
     function update() {
       if (motion.matches) {
@@ -34,18 +42,26 @@ export function Work({ items }: { items: Preview[] }) {
         release = undefined;
         return;
       }
+      if (!visible || loading || release) return;
+      loading = true;
       import('@/objects/gallery')
         .then(({ mountGallery }) => {
-          if (!disposed && !release && !motion.matches) release = mountGallery(element!);
+          if (!disposed && visible && !motion.matches) release = mountGallery(element!);
         })
         .catch(() => {
           /* The static product images remain fully usable. */
-        });
+        })
+        .finally(() => { loading = false; });
     }
-    update();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }, { rootMargin: '120px 0px' });
+    observer.observe(element);
     motion.addEventListener('change', update);
     return () => {
       disposed = true;
+      observer.disconnect();
       motion.removeEventListener('change', update);
       release?.();
     };
@@ -54,13 +70,13 @@ export function Work({ items }: { items: Preview[] }) {
     <section className="work shell" id="work">
       <div className="work-heading">
         <h2>
-          Selected work<sup>({String(items.length).padStart(2, '0')})</sup>
+          {id ? 'Proyek pilihan' : 'Selected work'}<sup>({String(items.length).padStart(2, '0')})</sup>
         </h2>
-        <div className="view-switch" role="group" aria-label="Project layout">
+        <div className="view-switch" role="group" aria-label={id ? 'Tata letak proyek' : 'Project layout'}>
           <button
             type="button"
-            aria-label="Grid view"
-            title="Grid view"
+            aria-label={gridLabel}
+            title={gridLabel}
             aria-pressed={view === 'grid'}
             onClick={() => setView('grid')}
           >
@@ -72,8 +88,8 @@ export function Work({ items }: { items: Preview[] }) {
           </button>
           <button
             type="button"
-            aria-label="Screenshot view"
-            title="Show product screenshots"
+            aria-label={screenLabel}
+            title={screenLabel}
             aria-pressed={view === 'screens'}
             onClick={() => setView('screens')}
           >
@@ -92,8 +108,8 @@ export function Work({ items }: { items: Preview[] }) {
           </button>
           <button
             type="button"
-            aria-label="List view"
-            title="List view"
+            aria-label={listLabel}
+            title={listLabel}
             aria-pressed={view === 'list'}
             onClick={() => setView('list')}
           >
@@ -113,16 +129,15 @@ export function Work({ items }: { items: Preview[] }) {
       <ul ref={grid} className={view === 'screens' ? 'projects grid screens' : 'projects ' + view}>
         {items.map((p) => (
           <li key={p.slug}>
-            <Link href={'/work/' + p.slug} className="work-link" prefetch={false}>
+            <Link href={localePath(locale, '/work/' + p.slug)} className="work-link" prefetch={false}>
               <div className="project-art" style={{ '--tint': p.tint } as CSSProperties}>
                 <div className="miniature" data-model={view === 'grid' ? p.model : undefined}>
-                  <Image
-                    src={publicPath(view === 'screens' ? p.cover : '/objects/' + p.model + '.webp')}
-                    alt=""
-                    width={1200}
-                    height={view === 'screens' ? 750 : 1000}
-                    unoptimized
-                  />
+                  {view === 'screens' ? (
+                    <Image src={publicPath(p.cover)} alt="" width={1200} height={750} unoptimized />
+                  ) : (
+                    <ObjectPoster model={p.model}
+                      sizes="(max-width: 760px) 68vw, (max-width: 1450px) 36vw, 500px" />
+                  )}
                 </div>
               </div>
               <div className="project-copy">

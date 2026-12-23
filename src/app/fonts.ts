@@ -10,6 +10,7 @@ export const switzer = localFont({
   ],
   variable: '--font-switzer',
   display: 'swap',
+  preload: false,
 });
 
 export const azeretMono = localFont({
@@ -19,4 +20,5 @@ export const azeretMono = localFont({
   ],
   variable: '--font-azeret-mono',
   display: 'swap',
+  preload: false,
 });

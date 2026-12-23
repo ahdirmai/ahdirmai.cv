@@ -5,15 +5,18 @@ import { useState } from 'react';
 import { site } from '@/data/site';
 import Image from 'next/image';
 import { Arrow } from './Icons';
+import type { Locale } from '@/data/locale';
 
-export function Footer() {
+export function Footer({ locale }: { locale: Locale }) {
+  const id = locale === 'id';
+  const copyLabel = id ? 'Salin alamat email' : 'Copy email address';
   const [notice, setNotice] = useState('');
   async function copy() {
     try {
       await navigator.clipboard.writeText(site.email);
-      setNotice('Email copied');
+      setNotice(id ? 'Email disalin' : 'Email copied');
     } catch {
-      setNotice('Select the address to copy it manually.');
+      setNotice(id ? 'Pilih alamat email untuk menyalinnya secara manual.' : 'Select the address to copy it manually.');
     }
     window.setTimeout(() => setNotice(''), 3000);
   }
@@ -22,14 +25,14 @@ export function Footer() {
       <div className="signature">
         <div>
           <h2>
-            Get in touch<span>.</span>
+            {id ? 'Hubungi saya' : 'Get in touch'}<span>.</span>
           </h2>
           <div className="email">
             <a href={'mailto:' + site.email}>
               {site.email}
               <Arrow />
             </a>
-            <button onClick={copy} aria-label="Copy email address" title="Copy email address">
+            <button onClick={copy} aria-label={copyLabel} title={copyLabel}>
               <svg
                 viewBox="0 0 24 24"
                 width="19"
@@ -52,7 +55,7 @@ export function Footer() {
           width={1200}
           height={630}
           unoptimized
-          alt="ahdirmai.id — From Ideas To Solution, since 2022"
+          alt={id ? 'ahdirmai.id, dari ide menjadi solusi sejak 2022' : 'ahdirmai.id — From Ideas To Solution, since 2022'}
         />
       </div>
       <div className="colophon">
@@ -62,7 +65,7 @@ export function Footer() {
           <Arrow />
         </a>
         <a href="#top">
-          Back to top
+          {id ? 'Kembali ke atas' : 'Back to top'}
           <Arrow direction="up" />
         </a>
       </div>

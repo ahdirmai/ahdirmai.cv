@@ -2,8 +2,9 @@
 
 import { publicPath } from '@/data/public-path';
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import { ObjectPoster } from './ObjectPoster';
 import type { Model } from '@/objects/studio';
+import type { Locale } from '@/data/locale';
 
 const actions: Record<Model, string> = {
   computer: 'Switch screen',
@@ -17,6 +18,11 @@ const actions: Record<Model, string> = {
   showroom: 'Test drive',
   books: 'Lift books',
 };
+const actionsId: Record<Model, string> = {
+  computer: 'Ganti layar', kiosk: 'Mulai pindai', padlock: 'Buka gembok', printer: 'Cetak struk',
+  player: 'Putar kaset', washer: 'Mulai mencuci', cards: 'Bentangkan kartu', board: 'Pindah tugas',
+  showroom: 'Jalankan mobil', books: 'Angkat buku',
+};
 
 async function getBanner() {
   const banner = new window.Image();
@@ -27,8 +33,11 @@ async function getBanner() {
   );
 }
 
-export function ObjectView({ model, description }: { model: Model; description: string }) {
+export function ObjectView({ model, description, locale }: { model: Model; description: string; locale: Locale }) {
   const host = useRef<HTMLDivElement>(null);
+  const id = locale === 'id';
+  const actionLabel = (id ? actionsId : actions)[model];
+  const resetLabel = id ? 'Atur ulang rotasi' : 'Reset rotation';
 
   useEffect(() => {
     const element = host.current!;
@@ -39,6 +48,9 @@ export function ObjectView({ model, description }: { model: Model; description: 
     let visible = false;
     let view: ReturnType<typeof import('@/objects/studio').studio> | undefined;
     let pending = 0;
+    let idle: number | undefined;
+    let generation = 0;
+    let disposed = false;
     let turn = 0;
     let showBrand = false;
     let width = 0;
@@ -138,13 +150,13 @@ export function ObjectView({ model, description }: { model: Model; description: 
     const action = element.querySelector<HTMLButtonElement>('.object-action')!;
     function describe() {
       const content = showBrand
-        ? 'A vintage desktop displaying the ahdirmai.id logo and tagline'
+        ? (id ? 'Komputer klasik yang menampilkan logo dan slogan ahdirmai.id' : 'A vintage desktop displaying the ahdirmai.id logo and tagline')
         : description;
       canvas?.setAttribute('aria-label', content);
       canvas?.setAttribute(
         'aria-description',
-        'Use arrow keys to rotate and Home to reset.' +
-          (action.hidden ? '' : ' Press Enter to ' + actions[model].toLowerCase() + '.'),
+        (id ? 'Pakai tombol panah untuk memutar dan Home untuk mengatur ulang.' : 'Use arrow keys to rotate and Home to reset.') +
+          (action.hidden ? '' : (id ? ' Tekan Enter untuk ' : ' Press Enter to ') + actionLabel.toLowerCase() + '.'),
       );
     }
     function activate() {
@@ -158,6 +170,9 @@ export function ObjectView({ model, description }: { model: Model; description: 
     }
     const dimensions = new ResizeObserver(resize);
     function stop() {
+      generation++;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      idle = undefined;
       active = false;
       width = 0;
       end();
@@ -181,12 +196,13 @@ export function ObjectView({ model, description }: { model: Model; description: 
     async function load() {
       if (active || motion.matches || !visible) return;
       active = true;
+      const current = ++generation;
       try {
         const [{ studio }, banner] = await Promise.all([
           import('@/objects/studio'),
           model === 'computer' ? getBanner() : undefined,
         ]);
-        if (!active || !element.isConnected || view) return;
+        if (current !== generation || disposed) return;
         canvas = document.createElement('canvas');
         view = studio(canvas, model, banner);
         if (!view) return;
@@ -209,47 +225,54 @@ export function ObjectView({ model, description }: { model: Model; description: 
         window.addEventListener('scroll', request, { passive: true });
       } catch {
         // Leave the server-rendered poster intact if the graphics module cannot load.
-        stop();
+        if (current === generation) stop();
       }
     }
     function update() {
-      if (motion.matches) stop();
-      else {
-        void load();
-        request();
+      if (disposed) return;
+      if (motion.matches) {
+        stop();
+        return;
       }
+      if (visible && !active && idle === undefined && document.readyState === 'complete') {
+        if ('requestIdleCallback' in window) {
+          idle = window.requestIdleCallback(() => {
+            idle = undefined;
+            void load();
+          }, { timeout: 1000 });
+        } else void load();
+      }
+      request();
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     });
     observer.observe(element);
+    window.addEventListener('load', update);
     motion.addEventListener('change', update);
     return () => {
+      disposed = true;
+      window.removeEventListener('load', update);
       motion.removeEventListener('change', update);
       observer.disconnect();
       stop();
     };
-  }, [model, description]);
+  }, [model, description, id, actionLabel]);
 
   return (
     <div className="object" ref={host}>
-      <Image
-        src={publicPath('/objects/' + model + '.webp')}
-        alt={description}
-        width={1200}
-        height={1000}
-        unoptimized
-        loading="eager"
-        fetchPriority="high"
+      <ObjectPoster model={model} alt={description}
+        sizes="(max-width: 760px) min(80vw, 390px), (max-width: 1450px) 45vw, 650px"
+        priority
       />
       <div className="object-tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M6 8c-3 1-5 2.4-5 4 0 2.7 5 5 11 5s11-2.3 11-5c0-1.6-2-3-5-4M7 13l-2-5-5 1" />
           <path d="m10 14 3 3-3 3" />
         </svg>
-        Drag to rotate
-        <button className="reset" type="button" title="Reset rotation" aria-label="Reset rotation">
+        {id ? 'Geser untuk memutar' : 'Drag to rotate'}
+        <button className="reset" type="button" title={resetLabel} aria-label={resetLabel}>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -281,7 +304,7 @@ export function ObjectView({ model, description }: { model: Model; description: 
               <path d="M6 4 19 12 6 20Z" fill="currentColor" strokeLinejoin="round" />
             )}
           </svg>
-          {actions[model]}
+          {actionLabel}
         </button>
       </div>
     </div>

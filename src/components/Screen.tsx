@@ -2,17 +2,20 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Arrow } from './Icons';
+import type { Locale } from '@/data/locale';
 
 export type Shot = { src: string; width: number; height: number; heading: string; caption: string };
 
 type ViewerProps = {
+  locale: Locale;
   dialog: RefObject<HTMLDialogElement | null>;
   shots: Shot[];
   index: number;
   onSelect: (index: number) => void;
 };
 
-export function ScreenViewer({ dialog, shots, index, onSelect }: ViewerProps) {
+export function ScreenViewer({ locale, dialog, shots, index, onSelect }: ViewerProps) {
+  const id = locale === 'id';
   const [zoom, setZoom] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -42,7 +45,7 @@ export function ScreenViewer({ dialog, shots, index, onSelect }: ViewerProps) {
     <dialog
       className="screen-viewer"
       ref={dialog}
-      aria-label="Product screenshots"
+      aria-label={id ? 'Tangkapan layar produk' : 'Product screenshots'}
       onClose={() => setZoom(false)}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -65,11 +68,11 @@ export function ScreenViewer({ dialog, shots, index, onSelect }: ViewerProps) {
           type="button"
           className="viewer-zoom"
           onClick={() => magnify()}
-          aria-label={zoom ? 'Fit screenshot' : 'Zoom in 2×'}
+          aria-label={zoom ? (id ? 'Sesuaikan ukuran gambar' : 'Fit screenshot') : (id ? 'Perbesar 2×' : 'Zoom in 2×')}
         >
-          {zoom ? 'Fit' : '2×'}
+          {zoom ? (id ? 'Pas' : 'Fit') : '2×'}
         </button>
-        <button type="button" aria-label="Close screenshot" onClick={() => dialog.current?.close()}>
+        <button type="button" aria-label={id ? 'Tutup tangkapan layar' : 'Close screenshot'} onClick={() => dialog.current?.close()}>
           <svg
             viewBox="0 0 24 24"
             width="23"
@@ -106,7 +109,7 @@ export function ScreenViewer({ dialog, shots, index, onSelect }: ViewerProps) {
       >
         <button
           type="button"
-          aria-label={zoom ? 'Return to full image' : 'Inspect image at 2×'}
+          aria-label={zoom ? (id ? 'Kembali ke gambar penuh' : 'Return to full image') : (id ? 'Lihat gambar pada 2×' : 'Inspect image at 2×')}
           onClick={(event) => {
             if (!event.detail) return magnify();
             const rect = event.currentTarget.getBoundingClientRect();
@@ -124,11 +127,11 @@ export function ScreenViewer({ dialog, shots, index, onSelect }: ViewerProps) {
         </button>
       </div>
       <div className="viewer-bottom">
-        <button type="button" aria-label="Previous screenshot" onClick={() => step(-1)}>
+        <button type="button" aria-label={id ? 'Tangkapan layar sebelumnya' : 'Previous screenshot'} onClick={() => step(-1)}>
           <Arrow direction="left" />
         </button>
         <p>{shot.caption}</p>
-        <button type="button" aria-label="Next screenshot" onClick={() => step(1)}>
+        <button type="button" aria-label={id ? 'Tangkapan layar berikutnya' : 'Next screenshot'} onClick={() => step(1)}>
           <Arrow direction="right" />
         </button>
       </div>

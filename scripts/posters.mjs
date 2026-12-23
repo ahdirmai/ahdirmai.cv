@@ -56,6 +56,12 @@ try {
       .resize(1200)
       .webp({ quality: 92, alphaQuality: 92 })
       .toFile('public/objects/' + model + '.webp');
+    await Promise.all([640, 900].map((width) =>
+      sharp('public/objects/' + model + '.webp')
+        .resize(width)
+        .webp({ quality: 82, alphaQuality: 88 })
+        .toFile('public/objects/' + model + '-' + width + '.webp'),
+    ));
     console.log(model, info.size);
   }
 } finally {

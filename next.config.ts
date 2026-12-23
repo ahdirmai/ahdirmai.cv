@@ -4,6 +4,7 @@ const pages = process.env.GITHUB_PAGES === '1';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  experimental: { globalNotFound: true },
   ...(pages
     ? { output: 'export', trailingSlash: true, basePath: process.env.NEXT_PUBLIC_BASE_PATH || '' }
     : {

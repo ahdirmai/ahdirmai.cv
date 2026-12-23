@@ -308,11 +308,14 @@ try {
   await mobile.emulateMedia({ colorScheme: 'dark' });
   await mobile.waitForSelector('html[data-theme=dark]');
   await mobile.getByRole('button', { name: 'Switch to light mode' }).tap();
+  await mobile.waitForSelector('html[data-theme=light][data-theme-transition]');
+  await mobile.waitForSelector('html[data-theme=light]:not([data-theme-transition])');
   assert.equal(await mode(), 'light');
   await mobile.reload();
   await mobile.locator('.object[data-ready] canvas').waitFor();
   assert.equal(await mode(), 'light');
   await mobile.getByRole('button', { name: 'Switch to dark mode' }).tap();
+  await mobile.waitForSelector('html[data-theme=dark]:not([data-theme-transition])');
   await mobile.emulateMedia({ colorScheme: 'light' });
   assert.equal(await mode(), 'dark');
   await mobile.locator('.switch-screen').tap();
@@ -383,6 +386,25 @@ try {
     );
   }
   await quiet.close();
+  const localized = await tab({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await localized.goto('/work/ugc-lock');
+  await localized.getByRole('link', { name: /Baca dalam bahasa Indonesia/ }).click();
+  await localized.waitForURL('**/id/work/ugc-lock');
+  assert.equal(await localized.locator('html').getAttribute('lang'), 'id');
+  assert.match(await localized.title(), /Studi kasus UGC Lock/);
+  await localized.getByRole('heading', { name: 'Di balik produk' }).waitFor();
+  assert.equal(await localized.locator('link[hreflang="en"]').getAttribute('href'),
+    'https://ahdirmai.cv/work/ugc-lock');
+  await localized.getByRole('button', { name: 'Ganti ke mode gelap' }).click();
+  await localized.waitForSelector('html[data-theme=dark]:not([data-theme-transition])');
+  await localized.getByRole('link', { name: /Read in English/ }).click();
+  await localized.waitForURL((url) => url.pathname === '/work/ugc-lock');
+  assert.equal(await localized.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await localized.locator('html').getAttribute('data-theme'), 'dark');
+  await localized.goto('/id');
+  await localized.getByRole('heading', { name: 'Web Developer Banjarmasin' }).waitFor();
+  await audit(localized);
+  await localized.close();
   const saver = await tab();
   await saver.addInitScript(() =>
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),

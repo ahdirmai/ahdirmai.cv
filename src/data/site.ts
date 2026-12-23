@@ -6,8 +6,6 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ahdirmai.cv',
   email: 'ridhofahmij225@gmail.com',
   github: 'https://github.com/ahdirmai',
-  description:
-    'I build software, AI tools and automation from Banjarmasin, Indonesia. Explore nine projects and how I built them.',
 };
 
 export const experience = [
@@ -41,7 +39,7 @@ export const experience = [
   },
 ];
 
-type Project = {
+export type Project = {
   slug: string;
   title: string;
   category: string;

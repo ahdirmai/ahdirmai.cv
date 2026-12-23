@@ -4,18 +4,22 @@ import Image from 'next/image';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ScreenViewer, type Shot } from './Screen';
 import { KeyText } from './KeyText';
+import type { Locale } from '@/data/locale';
 
 export type Chapter = Shot & { text: string };
 
 export function Walkthrough({
+  locale,
   chapters,
   extras,
   slug,
 }: {
+  locale: Locale;
   chapters: Chapter[];
   extras: Shot[];
   slug: string;
 }) {
+  const id = locale === 'id';
   const root = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(0);
@@ -70,7 +74,7 @@ export function Walkthrough({
   return (
     <div id={slug + '-walkthrough'} className="walkthrough" ref={root}>
       <div className="story-heading">
-        <h2>Inside the product</h2>
+        <h2>{id ? 'Di balik produk' : 'Inside the product'}</h2>
         <button type="button" className="show-gallery" onClick={() => view(active)}>
           <svg
             width="19"
@@ -85,10 +89,10 @@ export function Walkthrough({
             <path d="M3 6v12c0 2 1 3 3 3h12M6 14l4-4 4 4 3-3 4 4" />
             <circle cx="16" cy="7.5" r="1" />
           </svg>
-          View {shots.length} screens
+          {id ? `Lihat ${shots.length} tangkapan layar` : `View ${shots.length} screens`}
         </button>
       </div>
-      <nav className="story-controls" aria-label="Walkthrough sections">
+      <nav className="story-controls" aria-label={id ? 'Bagian panduan' : 'Walkthrough sections'}>
         {chapters.map((chapter, i) => (
           <a
             key={chapter.src}
@@ -118,7 +122,7 @@ export function Walkthrough({
             <figure data-current={active === i} data-past={i < active}>
               <button
                 type="button"
-                aria-label={'Enlarge screenshot. ' + chapter.heading}
+                aria-label={(id ? 'Perbesar tangkapan layar. ' : 'Enlarge screenshot. ') + chapter.heading}
                 onClick={() => view(i)}
               >
                 <Image
@@ -146,7 +150,7 @@ export function Walkthrough({
           </Fragment>
         ))}
       </div>
-      <ScreenViewer dialog={dialog} shots={shots} index={selected} onSelect={setSelected} />
+      <ScreenViewer locale={locale} dialog={dialog} shots={shots} index={selected} onSelect={setSelected} />
     </div>
   );
 }
