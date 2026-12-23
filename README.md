@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ahdirmai.cv
 
-## Getting Started
+Ridha Fahmi Junaidi’s portfolio uses Next.js, TypeScript, Three.js and self-hosted fonts. The site renders the profile and seven case studies on the server. A client-side viewer adds interactive product models when supported.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 24 or later for the full set of development scripts. The site needs no API keys or environment files.
+
+```sh
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the portfolio](http://127.0.0.1:3000). To check the production build, run `npm run lint`, `npm run build`, then `npm start -- --hostname 127.0.0.1 --port 3007`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Update the portfolio
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Update identity, jobs, project descriptions and screenshot references in `src/data/site.ts`. Keep the project slugs stable to preserve existing links.
+- Source notes in Indonesian remain in `src/content/work`. The public English case studies are curated separately.
+- Put screenshots in `public/work/<slug>` and record their intrinsic dimensions in `public/work/sizes.json`.
+- Edit the original Three.js meshes in `src/objects`. The studio module handles framing and lighting. The viewer in `src/components/ObjectView.tsx` handles scroll, drag, keyboard controls and fallbacks.
 
-## Learn More
+## Browser checks and assets
 
-To learn more about Next.js, take a look at the following resources:
+Install Chromium for Playwright if it is missing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npx playwright install chromium
+PORTFOLIO_URL=http://127.0.0.1:3007 npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The browser test checks navigation, all seven scroll animations, the screenshot viewer, keyboard rotation, responsive layouts, motion and data preferences, WebGL fallback and automated accessibility rules. The default test URL is http://127.0.0.1:3000.
 
-## Deploy on Vercel
+Run `npm run posters` after changing the models. This renders static WebP files from local geometry in headless Chromium. Use `npm run posters -- printer` for one object. With the site running, `npm run preview` refreshes the social sharing image from the home page. Generated images are committed so a regular build requires no browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [the UX audit](AUDIT.md) and [design notes](DESIGN.md).

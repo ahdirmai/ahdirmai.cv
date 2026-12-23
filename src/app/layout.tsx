@@ -1,52 +1,46 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
-import { Motion } from '@/components/Motion';
+import { Footer } from '@/components/Footer';
 import { site } from '@/data/site';
-import { switzer, azeretMono, mincho } from './fonts';
+import { switzer, azeretMono } from './fonts';
 import './globals.css';
 
+const title = site.name + ' | ' + site.role;
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} | ${site.role}`, template: `%s | ${site.name}` },
+  title: { default: title, template: '%s | ' + site.name },
   description: site.description,
   alternates: { canonical: './' },
-  openGraph: { type: 'website', siteName: `${site.name}, ${site.role}`, images: ['/og.png'] },
+  openGraph: { type: 'website', siteName: title, images: ['/og.png'] },
   twitter: { card: 'summary_large_image' },
 };
 
-// Runs before first paint: hidden-until-revealed styles only apply when JS and motion are on.
-const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')`;
-
-const jsonLd = {
+const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
   jobTitle: site.role,
   url: site.url,
-  email: `mailto:${site.email}`,
+  sameAs: [site.github],
+  email: site.email,
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${switzer.variable} ${azeretMono.variable} ${mincho.variable}`} suppressHydrationWarning>
+    <html lang="en" className={switzer.variable + ' ' + azeretMono.variable}>
       <body>
-        {/* First in body, before first paint: motion flags. */}
-        <script dangerouslySetInnerHTML={{ __html: flags }} />
-        <a className="skip-link" href="#main">Skip to content</a>
-        <div className="wash" aria-hidden="true" />
-        <div id="curtain" aria-hidden="true"><div className="curtain__panel" /></div>
-        <div id="cursor" aria-hidden="true"><span data-cursor-label /></div>
-        <div id="loader" role="status" aria-label="Loading">
-          <div className="loader__meta">
-            <span className="loader__name" data-loader-out>Opening {site.url.replace('https://', '')}</span>
-            <span className="loader__count" data-loader-out data-loader-count>000</span>
-          </div>
-          <div className="loader__bar" data-loader-bar />
-        </div>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         <Header />
-        <main id="main" tabIndex={-1}>{children}</main>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-        <Motion />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
+        />
       </body>
     </html>
   );

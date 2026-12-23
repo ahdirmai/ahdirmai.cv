@@ -1,81 +1,105 @@
-import type { CSSProperties } from 'react';
-import Link from 'next/link';
-import { Footer } from '@/components/Footer';
-import { Peek } from '@/components/Peek';
-import { projects, site } from '@/data/site';
+import { ObjectView } from '@/components/ObjectView';
+import { Work } from '@/components/Work';
+import { LocalTime } from '@/components/LocalTime';
+import { Arrow, Github } from '@/components/Icons';
+import { experience, projects, site } from '@/data/site';
 
 export default function Home() {
   return (
     <>
-      <section className="hero shell" id="top">
-        {/* Static, not split: this is the LCP frame. The poster works at first paint. */}
-        <h1 className="hero__name">
-          Ridha<br />Fahmi <span className="hl hl--sakura">Junaidi</span>
-        </h1>
-        <div className="hero__meta">
-          <p className="hero__role">
-            Product engineer. Seven shipped tools, from an offline-first POS to a Kanban board for humans and AI agents.
+      <section className="hero shell">
+        <div className="introduction">
+          <p className="role">
+            <i aria-hidden="true" />
+            {site.role}
           </p>
-          <p className="mono">Scroll to open the sheet</p>
+          <h1>
+            Ridha Fahmi
+            <br />
+            Junaidi<span>.</span>
+          </h1>
+          <p className="intro">
+            I build web products, AI tools and SAP applications from Banjarmasin, Indonesia.
+          </p>
+          <div className="actions">
+            <a className="button" href="#work">
+              View my work <Arrow direction="down" />
+            </a>
+            <a className="github" href={site.github}>
+              <Github />
+              GitHub
+              <Arrow />
+            </a>
+          </div>
         </div>
+        <ObjectView
+          model="computer"
+          description="A vintage desktop computer with an orange pixel smile, keyboard and mouse"
+        />
       </section>
-
-      <section id="work" className="section section--airy shell">
-        <div className="section__head">
-          <h2 className="section__title" data-split="lines">Selected work</h2>
-          <span className="mono">07 entries</span>
-        </div>
-        <div className="work-list">
-          {projects.map((p, i) => (
-            <Link key={p.slug} href={`/work/${p.slug}/`} className="work-row" data-slug={p.slug}
-              data-reveal="fade" data-delay={String(i * 0.06)}
-              style={{ '--tint': `${p.tint}33` } as CSSProperties}>
-              <span>
-                <span className="work-row__title" style={{ display: 'block' }}>{p.title}</span>
-                <span className="work-row__desc" style={{ display: 'block' }}>{p.summary}</span>
-              </span>
-              <span className="work-row__meta">
-                <span className="mono">{p.year}</span>
-                <span className="mono">{p.status}</span>
-              </span>
-            </Link>
+      <Work
+        items={projects.map(({ title, category, slug, model, tint }) => ({
+          title,
+          category,
+          slug,
+          model,
+          tint,
+        }))}
+      />
+      <section className="career shell split" id="experience">
+        <h2>Experience</h2>
+        <div>
+          {experience.map((job) => (
+            <details key={job.title}>
+              <summary>
+                <span>
+                  <strong>{job.title}</strong>
+                  {job.company}
+                </span>
+                <span className="date">{job.date}</span>
+                <span className="expand" aria-hidden="true" />
+              </summary>
+              <p>{job.detail}</p>
+            </details>
           ))}
         </div>
       </section>
-
-      <section className="section shell statement">
-        <p data-split="lines">
-          {site.statement}
-        </p>
-      </section>
-
-      <section id="about" className="section shell">
-        <div className="section__head">
-          <h2 className="section__title" data-split="lines">About</h2>
-          <span className="mono">01 entry</span>
+      <section className="about shell split" id="about">
+        <div>
+          <h2>About me</h2>
+          <p className="location">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>{' '}
+            Banjarmasin, Indonesia
+          </p>
+          <LocalTime />
         </div>
-        <div className="grid12">
-          <figure className="portrait" data-reveal="fade" role="img"
-            aria-label="Portrait placeholder: a pastel plate with the monogram RF, waiting for the real photo">
-            <span className="portrait__kanji" aria-hidden="true">RF</span>
-            <span className="mono portrait__note">Portrait placeholder / foto menyusul</span>
-          </figure>
-          <div className="about__text">
-            <p data-split="lines">{site.about}</p>
-          </div>
-          <div className="about__card" data-reveal="up">
-            <dl>
-              <dt>Services</dt><dd>{site.services.join(', ')}</dd>
-              <dt>Base</dt><dd>Banjarmasin, South Kalimantan</dd>
-              <dt>Status</dt><dd>Open for selected projects</dd>
-              <dt>Reply</dt><dd>Within two working days</dd>
-            </dl>
-          </div>
+        <div className="bio">
+          <p>
+            I’m Ridha, a software engineer from South Kalimantan. I started in web development, worked on
+            AI tools for retail teams and now build SAP applications at Jhonlin Group.
+          </p>
+          <p>
+            I like to start with a question someone in the room can answer. Can a cashier finish an order
+            when the network drops? Can a manager trace a number on a dashboard back to the transaction
+            behind it?
+          </p>
+          <p>
+            Those questions shape how I design the interface, write the backend and test what happens
+            when something goes wrong.
+          </p>
         </div>
       </section>
-
-      <Footer />
-      <Peek />
     </>
   );
 }

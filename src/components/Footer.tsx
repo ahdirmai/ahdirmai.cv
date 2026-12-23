@@ -1,27 +1,58 @@
+'use client';
+
+import { useState } from 'react';
 import { site } from '@/data/site';
+import { Arrow, Mark } from './Icons';
 
 export function Footer() {
+  const [notice, setNotice] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setNotice('Email copied');
+    } catch {
+      setNotice('Select the address to copy it manually.');
+    }
+    window.setTimeout(() => setNotice(''), 3000);
+  }
   return (
-    <footer className="footer shell">
-      <h2 className="footer__lead" data-split="lines">Have a problem worth solving?</h2>
-      <a className="footer__cta draw-underline" href={`mailto:${site.email}`} style={{ marginTop: 'calc(var(--u) * 1.5)' }}>
-        {site.email}
-      </a>
-      <div className="footer__grid">
-        <nav className="footer__links" aria-label="Footer">
-          {site.socials.map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" data-no-transition>
-              <span className="roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span>
-            </a>
-          ))}
-          <a href="#top" data-no-transition>
-            <span className="roll"><span>Back to top</span><span aria-hidden="true">Back to top</span></span>
-          </a>
-        </nav>
-        <p className="footer__colophon">
-          Set in Shippori Mincho, Switzer and Azeret Mono. Built with Next.js, GSAP and Lenis.
-          &copy; {site.copyrightYear} {site.name}. All frames reserved.
+    <footer className="shell" id="contact">
+      <h2>
+        Get in touch<span>.</span>
+      </h2>
+      <div className="email">
+        <a href={'mailto:' + site.email}>
+          {site.email}
+          <Arrow />
+        </a>
+        <button onClick={copy} aria-label="Copy email address" title="Copy email address">
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M5 16a2 2 0 0 1-2-2V5c0-1 1-2 2-2h9c1 0 2 1 2 2" />
+          </svg>
+        </button>
+        <span role="status">{notice}</span>
+      </div>
+      <div className="colophon">
+        <p>
+          <Mark /> © 2026 {site.name}
         </p>
+        <a href={site.github}>
+          GitHub
+          <Arrow />
+        </a>
+        <a href="#top">
+          Back to top
+          <Arrow direction="up" />
+        </a>
       </div>
     </footer>
   );

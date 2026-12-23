@@ -1,30 +1,53 @@
 'use client';
-import { site } from '@/data/site';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
-function Roll({ children }: { children: string }) {
-  return (
-    <span className="roll">
-      <span>{children}</span>
-      <span aria-hidden="true">{children}</span>
-    </span>
-  );
-}
+import { useState } from 'react';
+import { Arrow, Mark } from './Icons';
 
 export function Header() {
-  const pathname = usePathname();
-  const onHome = pathname === '/';
+  const [open, setOpen] = useState(false);
   return (
-    <header className="header">
-      <Link className="header__name draw-underline" href="/" aria-label={`${site.name}, home`}>
-        <span className="roll"><span>{site.name}</span><span aria-hidden="true">{site.name}</span></span>
+    <header
+      className="header shell"
+      id="top"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false);
+          document.getElementById('menu-toggle')?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="ahdirmai home">
+        <Mark />
+        ahdirmai
       </Link>
-      <nav className="header__nav" aria-label="Main">
-        <a href={onHome ? '#work' : '/#work'}><Roll>Work</Roll></a>
-        <a href={onHome ? '#about' : '/#about'}><Roll>About</Roll></a>
-        <a href={`mailto:${site.email}`}><Roll>Contact</Roll></a>
+      <button
+        id="menu-toggle"
+        type="button"
+        aria-label={open ? 'Close navigation' : 'Open navigation'}
+        aria-controls="navigation"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span />
+        <span />
+      </button>
+      <nav id="navigation" aria-label="Main" data-open={open}>
+        <Link href="/#work" onClick={() => setOpen(false)}>
+          Work
+        </Link>
+        <Link href="/#experience" onClick={() => setOpen(false)}>
+          Experience
+        </Link>
+        <Link href="/#about" onClick={() => setOpen(false)}>
+          About
+        </Link>
       </nav>
+      <a href="#contact" className="contact-link" onClick={() => setOpen(false)}>
+        Get in touch <Arrow />
+      </a>
     </header>
   );
 }

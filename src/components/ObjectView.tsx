@@ -1,0 +1,179 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import Image from 'next/image';
+import type { Model } from '@/objects/studio';
+
+export function ObjectView({ model, description }: { model: Model; description: string }) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = host.current!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    let active = false;
+    let visible = false;
+    let view: ReturnType<typeof import('@/objects/studio').studio> | undefined;
+    let pending = 0;
+    let turn = 0;
+    let width = 0;
+    let pointer: { x: number; start: number; id: number } | undefined;
+    let canvas: HTMLCanvasElement | undefined;
+    const section = element.closest('section')!;
+
+    function draw() {
+      pending = 0;
+      if (!visible || !view || !canvas) return;
+      const box = section.getBoundingClientRect();
+      // On small screens the object sits below the title. Finish the move
+      // before it leaves the viewport, even in a short landscape window.
+      const stacked = matchMedia('(max-width:760px)').matches;
+      const offset = stacked ? element.getBoundingClientRect().top : box.top;
+      const start = stacked ? Math.min(innerHeight * 0.52, 380) : model === 'computer' ? 100 : 190;
+      const end = stacked
+        ? -element.offsetHeight * 0.22
+        : Math.min(-135, element.offsetHeight * 0.95 - box.height);
+      const progress = Math.max(0, Math.min(1, (start - offset) / (start - end)));
+      const eased = progress * progress * (3 - 2 * progress);
+      try {
+        view.frame(eased, turn);
+        // Keep the poster visible until the renderer has actually drawn a frame.
+        if (!element.dataset.ready) element.dataset.ready = 'true';
+      } catch {
+        stop();
+      }
+    }
+    function request() {
+      if (visible && !pending && view) pending = requestAnimationFrame(draw);
+    }
+    function resize() {
+      const size = element.clientWidth;
+      const next = Math.min(1280, Math.ceil(size * Math.min(devicePixelRatio, size < 480 ? 1.5 : 2)));
+      if (next && width !== next) {
+        width = next;
+        view?.resize(width);
+      }
+      request();
+    }
+    function start(e: PointerEvent) {
+      if (!canvas || !e.isPrimary || e.button !== 0) return;
+      pointer = { x: e.clientX, start: turn, id: e.pointerId };
+      canvas.setPointerCapture(e.pointerId);
+    }
+    function move(e: PointerEvent) {
+      if (pointer?.id !== e.pointerId) return;
+      turn = pointer.start + ((e.clientX - pointer.x) * Math.PI * 1.6) / element.clientWidth;
+      request();
+    }
+    function end() {
+      pointer = undefined;
+    }
+    function keyboard(e: KeyboardEvent) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;
+      e.preventDefault();
+      turn = e.key === 'Home' ? 0 : turn + (e.key === 'ArrowRight' ? 0.27 : -0.27);
+      request();
+    }
+    function reset() {
+      turn = 0;
+      request();
+    }
+    const button = element.querySelector('button')!;
+    const dimensions = new ResizeObserver(resize);
+    function stop() {
+      active = false;
+      width = 0;
+      end();
+      cancelAnimationFrame(pending);
+      pending = 0;
+      dimensions.disconnect();
+      window.removeEventListener('scroll', request);
+      button.removeEventListener('click', reset);
+      view?.target.removeEventListener('webglcontextlost', stop);
+      view?.dispose();
+      view = undefined;
+      canvas?.remove();
+      canvas = undefined;
+      delete element.dataset.ready;
+    }
+
+    async function load() {
+      if (active || motion.matches || !visible) return;
+      active = true;
+      try {
+        const { studio } = await import('@/objects/studio');
+        if (!active || !element.isConnected || view) return;
+        canvas = document.createElement('canvas');
+        view = studio(canvas, model);
+        if (!view) return;
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', description + '. Use arrow keys to rotate and Home to reset.');
+        canvas.tabIndex = 0;
+        canvas.addEventListener('pointerdown', start);
+        canvas.addEventListener('pointermove', move);
+        canvas.addEventListener('lostpointercapture', end);
+        canvas.addEventListener('keydown', keyboard);
+        view.target.addEventListener('webglcontextlost', stop);
+        button.addEventListener('click', reset);
+        element.append(canvas);
+        resize();
+        dimensions.observe(element);
+        window.addEventListener('scroll', request, { passive: true });
+      } catch {
+        // Leave the server-rendered poster intact if the graphics module cannot load.
+        stop();
+      }
+    }
+    function update() {
+      if (motion.matches) stop();
+      else {
+        void load();
+        request();
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    motion.addEventListener('change', update);
+    return () => {
+      motion.removeEventListener('change', update);
+      observer.disconnect();
+      stop();
+    };
+  }, [model, description]);
+
+  return (
+    <div className="object" ref={host}>
+      <Image
+        src={'/objects/' + model + '.webp'}
+        alt={description}
+        width={1200}
+        height={1000}
+        unoptimized
+        loading="eager"
+        fetchPriority="high"
+      />
+      <div className="object-tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M6 8c-3 1-5 2.4-5 4 0 2.7 5 5 11 5s11-2.3 11-5c0-1.6-2-3-5-4M7 13l-2-5-5 1" />
+          <path d="m10 14 3 3-3 3" />
+        </svg>
+        Drag to rotate
+        <button type="button" title="Reset rotation" aria-label="Reset rotation">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            <path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

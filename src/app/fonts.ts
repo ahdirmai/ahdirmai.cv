@@ -20,21 +20,3 @@ export const azeretMono = localFont({
   variable: '--font-azeret-mono',
   display: 'swap',
 });
-
-// Shippori Mincho (Latin subset), self-hosted so the display face is never render-blocking
-// and the fallback metrics cancel the swap shift. Kana falls through to system mincho.
-export const mincho = localFont({
-  src: [
-    { path: '../fonts/shippori-mincho-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/shippori-mincho-700-normal.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-mincho',
-  fallback: ['Times New Roman', 'serif'],
-  adjustFontFallback: 'Times New Roman',
-  display: 'swap',
-});
-
-// Shippori Mincho (the display voice) loads from the Google Fonts stylesheet in the
-// layout: next/font's typings do not expose the japanese subset yet. The sheet shows
-// Latin only; kana falls through to system mincho faces and stays in the stack as a
-// safety net. The stylesheet serves split subsets with unicode-range.

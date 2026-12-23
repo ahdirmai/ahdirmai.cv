@@ -1,122 +1,299 @@
-// Content source: the owner's own portfolio folder (~/ridha-2026-portofolio).
-// Case-study bodies live in src/content/work/<slug>.md and are rendered on the build.
-// Home copy is kept to one line per project on purpose: the site stays quiet, the md speaks.
-export type Project = {
-  slug: string;
-  index: string;
-  title: string;
-  year: number;
-  status: string;          // real status from the owner's README
-  summary: string;         // one line, English chrome
-  stack: string;
-  tint: string;            // pastel row tint on hover
-  sealTone: 'sakura' | 'matcha' | 'sora' | 'kin' | 'sumi';
-  cover: { src: string; alt: string };
-};
+import type { Model } from '@/objects/studio';
 
 export const site = {
   name: 'Ridha Fahmi Junaidi',
-  role: 'Product engineer',
-  coords: '03.5952 S / 114.7397 E', // Banjarmasin, printed like a plate mark
-  copyrightYear: 2026, // static so the page prerenders; bump yearly
-  url: 'https://ahdirmai.cv', // production URL: canonical, OG, sitemap
-  description:
-    'Product engineer in Banjarmasin. Seven shipped tools: offline-first POS, retail omnichannel, audio player, field-sales card, Kanban for agents, corporate LMS.',
+  role: 'Software Engineer',
+  url: 'https://ahdirmai.cv',
   email: 'ridhofahmij225@gmail.com',
-  socials: [
-    { label: 'GitHub', href: 'https://github.com/ahdirmai' },
-    { label: 'ahdirmai.cv', href: 'https://ahdirmai.cv' },
-  ],
-  statement:
-    'I build the parts that keep working when the Wi-Fi dies, the printer jams, or the agent needs to read the board. Trust lives in the unglamorous half of a product.',
-  about:
-    'Product engineer in Banjarmasin. Seven shipped tools across F&B, retail, field sales, audio, agent collaboration and corporate training, from a Turborepo POS monorepo to a Kanban board where AI agents are first-class citizens.',
-  services: ['Product design', 'Full-stack build', 'Design systems', 'AI integration'],
+  github: 'https://github.com/ahdirmai',
+  description:
+    'Software engineer based in Banjarmasin, Indonesia. I build SAP applications, full-stack web products and AI tools for everyday operations.',
 };
 
+export const experience = [
+  {
+    title: 'Junior SAP ABAP Fiori Officer',
+    company: 'PT Jhonlin Group',
+    date: 'Aug 2026 – Present',
+    detail:
+      'I build ABAP services and CDS views for SAP Fiori apps, and develop reporting dashboards in SAP Analytics Cloud for energy and logistics teams.',
+  },
+  {
+    title: 'AI Implementation Lead',
+    company: 'OCB Group',
+    date: 'Apr – Jul 2026',
+    detail:
+      'I integrated AI agents into internal workflows, tuned inventory queries across stores and automated attendance and KPI reports.',
+  },
+  {
+    title: 'Web Developer',
+    company: 'Digitaliz, Yayasan Hasnur Centre',
+    date: 'Jan 2023 – Feb 2026',
+    detail:
+      'I led delivery of the first five modules of hulutalent.id and improved API response times by revisiting database queries and backend logic.',
+  },
+  {
+    title: 'Web Developer Intern',
+    company: 'Digitaliz, Yayasan Hasnur Centre',
+    date: 'Aug – Dec 2022',
+    detail:
+      'I built FilesGI, a file management system for Guru Inovatif, from the database schema through the web interface.',
+  },
+];
+
+type Project = {
+  slug: string;
+  title: string;
+  category: string;
+  model: Model;
+  object: string;
+  tint: string;
+  role: string;
+  stack: string;
+  summary: string;
+  outcome: string;
+  website?: string;
+  chapters: [string, string, string, string][];
+};
+
+// Descriptions and evidence come from the seven project notes under src/content/work.
 export const projects: Project[] = [
   {
     slug: 'kassapos',
-    index: '01',
     title: 'KassaPOS',
-    year: 2026,
-    status: 'Production ready',
-    summary: 'Offline-first F&B POS with realtime kitchen sync and self-calculating recipe costs.',
-    stack: 'Next.js 15 · Express · Prisma · MySQL · Redis · Socket.IO · Flutter',
-    tint: '#f3c6cf',
-    sealTone: 'sakura',
-    cover: { src: '/work/kassapos/03-pos-cashier.webp', alt: 'KassaPOS cashier screen with one-tap ordering and modifiers' },
-  },
-  {
-    slug: 'tumpu-biz-id',
-    index: '02',
-    title: 'Tumpu.biz.id',
-    year: 2026,
-    status: 'Live',
-    summary: 'Niche cashier validation for laundry, bengkel and barbershops, with WhatsApp automation.',
-    stack: 'Next.js 16 · TypeScript · Cloudflare Workers · Google Apps Script',
-    tint: '#cddcc0',
-    sealTone: 'matcha',
-    cover: { src: '/work/tumpu-biz-id/01-landing-hero.webp', alt: 'Tumpu.biz.id landing page with thermal-note illustration' },
+    category: 'Offline-first point of sale',
+    model: 'printer',
+    object: 'A thermal printer feeding out a café receipt',
+    tint: '#e0e9df',
+    role: 'Full-stack engineer and system architect',
+    stack: 'Next.js, Express, MySQL, IndexedDB, Socket.IO',
+    summary: 'A café checkout that keeps taking cash orders when the Wi-Fi drops.',
+    chapters: [
+      [
+        'An order can’t wait for Wi-Fi',
+        'At a busy counter, a cashier needs to change a drink, take payment and move to the next customer. I made the register save each offline transaction in IndexedDB with a unique local ID. When the connection returns, retrying the sync won’t create another sale.',
+        '03-pos-cashier',
+        'The cashier can adjust a drink and take payment from one screen.',
+      ],
+      [
+        'From counter to kitchen',
+        'I split the kitchen display into three stations. Socket.IO sends order updates to each station, so the team can follow a ticket from the queue through preparation.',
+        '04-kds-kanban',
+        'The kitchen display groups live orders by station and preparation state.',
+      ],
+      [
+        'What each cup costs',
+        'A café buys milk by the litre and sells it by the drink. I added unit conversions to the recipe calculator so owners can compare sales with estimated ingredient costs.',
+        '07-admin-stock-bom',
+        'Recipe quantities and inventory share the same unit conversions.',
+      ],
+    ],
+    outcome:
+      'Cashiers can finish an offline sale, the kitchen can track orders as they sync, and owners can see how recipe costs affect revenue.',
   },
   {
     slug: 'voxqueue-tech',
-    index: '03',
-    title: 'VoxQueue.tech',
-    year: 2026,
-    status: 'Live',
-    summary: 'AI article-to-audio commute player: extract, rewrite, master to -16 LUFS, listen without reading.',
-    stack: 'Next.js 15 · Hono · BullMQ · Drizzle · PostgreSQL · FFmpeg · R2',
-    tint: '#c3d9ea',
-    sealTone: 'sora',
-    cover: { src: '/work/voxqueue-tech/04-web-library-player.webp', alt: 'VoxQueue web player with three-panel library layout' },
+    title: 'VoxQueue',
+    category: 'AI audio player',
+    model: 'player',
+    object: 'An orange portable cassette player with turning reels',
+    tint: '#f4e2d3',
+    role: 'Product engineer and system architect',
+    stack: 'Next.js, Hono, BullMQ, PostgreSQL, FFmpeg',
+    website: 'https://voxqueue.tech',
+    summary: 'An audio player that turns saved articles into short episodes for the commute.',
+    chapters: [
+      [
+        'A reading list for the road',
+        'I wanted long articles to fit into a commute. The player keeps the current episode running while the listener browses the queue or opens another article.',
+        '04-web-library-player',
+        'The library, reading queue and persistent player share one screen.',
+      ],
+      [
+        'Preparing a piece for speech',
+        'I separated extraction, rewriting, narration and audio mastering into four stages. The rewrite removes sponsor copy and produces a five-point summary. A background worker uses FFmpeg to bring episodes close to −16 LUFS.',
+        '03-public-share-player',
+        'A shared episode opens in a standalone player.',
+      ],
+      [
+        'Saving from the browser',
+        'The extension lets a reader send an article straight from the browser. An optional mode uses the reader’s own provider key locally.',
+        '06-chrome-extension-guide',
+        'The browser extension offers an alternative way to add articles.',
+      ],
+    ],
+    outcome:
+      'In a pilot, a 2,775-word article became a 3 minute 40 second episode. The final recording measured −16.38 LUFS and omitted the sponsor copy.',
   },
   {
-    slug: 'foundme-ai-id',
-    index: '04',
-    title: 'FoundMe',
-    year: 2026,
-    status: 'Hardened · 117/117',
-    summary: 'Offline lead capture for field sales: one WhatsApp-first digital card, nine themes, measured follow-up.',
-    stack: 'Next.js 15 · Tailwind v4 · Express · Prisma · MySQL 8 · LLM CV import',
-    tint: '#e8c987',
-    sealTone: 'kin',
-    cover: { src: '/work/foundme-ai-id/01-landing-hero.webp', alt: 'FoundMe landing page with digital flip-card hero' },
+    slug: 'tumpu-biz-id',
+    title: 'Tumpu',
+    category: 'Small business tools',
+    model: 'washer',
+    object: 'A mint washing machine with a turning drum',
+    tint: '#d6e5eb',
+    role: 'Product engineer',
+    stack: 'Next.js, TypeScript, Cloudflare Workers, Google Apps Script',
+    website: 'https://tumpu.biz.id',
+    summary: 'A way to test which local businesses need a more specialized checkout.',
+    chapters: [
+      [
+        'Three kinds of counter',
+        'Laundry owners track bags of clothes. Mechanics track license plates. Barbershops track commissions. I built three versions of the same pitch to learn where a small point-of-sale product could help most.',
+        '01-landing-hero',
+        'The main page introduces the service through a printed receipt.',
+      ],
+      [
+        'Show the handoff',
+        'For laundry shops, I demonstrated how a customer could receive a WhatsApp update when an order is ready. Each business sees an example from its own routine.',
+        '03-niche-laundry',
+        'The laundry page shows the journey from drop-off to pickup.',
+      ],
+      [
+        'Test the demand',
+        'I tagged the source of each campaign and connected the waitlist to Google Sheets. That makes it possible to compare interest by trade before building three separate products.',
+        '06-waitlist-form',
+        'A short signup form records interest in the pilot.',
+      ],
+    ],
+    outcome:
+      'Three live landing pages support a 90-day validation plan. The target is ten pilot businesses per trade.',
   },
   {
     slug: 'kanso',
-    index: '05',
     title: 'Kanso',
-    year: 2026,
-    status: '66 tests · 340 assertions',
-    summary: 'A quiet Kanban board where the AI agent is a first-class citizen, through native MCP.',
-    stack: 'Laravel 13 · Inertia 3 · Vue 3 · Tailwind 4 · MySQL 8 · Laravel MCP',
-    tint: '#f3c6cf',
-    sealTone: 'sumi',
-    cover: { src: '/work/kanso/01-landing-hero.webp', alt: 'Kanso landing page, ink on paper with one vermilion accent' },
+    category: 'Kanban for people and AI',
+    model: 'board',
+    object: 'A Kanban board with a moving orange task',
+    tint: '#e6e3f0',
+    role: 'Product engineer and system architect',
+    stack: 'Laravel, Inertia, Vue, MySQL, MCP',
+    summary: 'A Kanban board where teammates and AI agents leave the same audit trail.',
+    chapters: [
+      [
+        'One record of the work',
+        'When several coding agents work in parallel, a chat transcript makes it hard to see who changed a task. I put human and agent activity in one history with a source for each change.',
+        '05-kanban-board',
+        'The board shows issues and sprint status in one place.',
+      ],
+      [
+        'A shared interface',
+        'I exposed ten tools through the Model Context Protocol. An agent can query the board and update an issue through the same product rules as the web app.',
+        '03-docs-agents-mcp',
+        'The setup guide connects an agent to the board.',
+      ],
+      [
+        'Review before writing',
+        'Concurrent edits need predictable issue numbers. I used database row locks when allocating them. For Markdown task lists, a preview makes the proposed changes visible before syncing.',
+        '08-task-list-sync',
+        'The task list preview lets a teammate review changes before applying them.',
+      ],
+    ],
+    outcome:
+      'The project’s test run passed 66 automated tests with 340 assertions, covering a board that accepts work from both the web interface and MCP.',
+  },
+  {
+    slug: 'foundme-ai-id',
+    title: 'FoundMe',
+    category: 'Digital business cards',
+    model: 'cards',
+    object: 'A fan of three contactless business cards',
+    tint: '#e5e8fa',
+    role: 'Product engineer and hardening lead',
+    stack: 'Next.js, Express, Prisma, MySQL',
+    summary:
+      'A single digital card for exchanging details and booking a follow-up after meeting in person.',
+    chapters: [
+      [
+        'After the handshake',
+        'A field sales rep might send five attachments to one prospect after a meeting. I brought the profile, WhatsApp contact and appointment booking into one link, accessible by QR code or NFC.',
+        '01-landing-hero',
+        'A shared profile replaces a string of separate attachments.',
+      ],
+      [
+        'A useful first impression',
+        'I designed a gallery where reps can try nine card themes before signing in. They can import a CV to start a profile and export a matching card for print.',
+        '02-themes-gallery',
+        'The theme gallery lets a rep compare layouts before choosing.',
+      ],
+      [
+        'Protect the appointment',
+        'Two prospects can choose the same slot seconds apart. I used database locks for booking, limited the fields sent to public profiles and tracked follow-ups in the same time zone.',
+        '06-digital-card-bayu-bento',
+        'The prospect can find contact details and actions on one card.',
+      ],
+    ],
+    outcome:
+      'All 117 API integration tests passed in the project’s hardening run. Five infrastructure checks remained documented ahead of the public launch.',
   },
   {
     slug: 'pos-custom',
-    index: '06',
     title: 'POS Custom',
-    year: 2026,
-    status: 'Herd + MySQL',
-    summary: 'Omnichannel retail POS: physical cashier, customer storefront, receivables and PPh 23 reports in one Laravel app.',
-    stack: 'Laravel 12 · Inertia · React · Tailwind · DomPDF · Picqer Barcode',
-    tint: '#cddcc0',
-    sealTone: 'matcha',
-    cover: { src: '/work/pos-custom/04-pos-cashier.webp', alt: 'POS Custom omnichannel cashier screen' },
+    category: 'Omnichannel retail',
+    model: 'calculator',
+    object: 'A retail calculator with moving keys',
+    tint: '#e3e8e7',
+    role: 'Full-stack engineer',
+    stack: 'Laravel, Inertia, React, DomPDF',
+    summary: 'One catalog for a physical checkout, an online shop and the accounts behind both.',
+    chapters: [
+      [
+        'Paying at the counter',
+        'Retail staff need fast barcode entry, quick cash amounts and a way to record a balance. I adapted an open-source register so a cashier can also record a sale on credit.',
+        '04-pos-cashier',
+        'The cashier can take payment now or create a receivable.',
+      ],
+      [
+        'One catalog across channels',
+        'I connected the storefront to the same catalog and promotion data as the register. The online checkout adds regional shipping and a choice of payment gateways.',
+        '01-storefront-home',
+        'The customer storefront uses the register’s product catalog.',
+      ],
+      [
+        'Close the books',
+        'I added thermal receipts, printable barcode labels, PDF invoices and a PPh 23 report to fit local retail and distributor workflows.',
+        '07-reports-pph23',
+        'A report gathers the information needed for PPh 23 withholding.',
+      ],
+    ],
+    outcome:
+      'The local implementation brings more than twenty operational modules into one application, from the storefront to credit sales and tax reports.',
   },
   {
     slug: 'dml-lms',
-    index: '07',
     title: 'DML LMS',
-    year: 2026,
-    status: 'Herd + SQLite/MySQL',
-    summary: 'Corporate LMS: pre/post-test gates, due dates, leaderboard, AI assistant and SSO sync for employee training.',
-    stack: 'Laravel 12 · Blade + Alpine.js · Tailwind · Firebase JWT SSO · Laravel Excel',
-    tint: '#c3d9ea',
-    sealTone: 'sora',
-    cover: { src: '/work/dml-lms/02-admin-dashboard.webp', alt: 'DML LMS admin dashboard with training analytics' },
+    category: 'Employee learning',
+    model: 'books',
+    object: 'A stack of training books opening into separate layers',
+    tint: '#f0e5d7',
+    role: 'Full-stack engineer',
+    stack: 'Laravel, Blade, Alpine.js, JWT SSO, Laravel Excel',
+    summary: 'A training platform that connects assignments, practice and evidence of learning.',
+    chapters: [
+      [
+        'Beyond a completion list',
+        'Training records lived in chats and spreadsheets. I built separate spaces for administrators, instructors and employees so each role can see what needs attention.',
+        '02-admin-dashboard',
+        'Administrators can review training activity and course performance.',
+      ],
+      [
+        'Measure progress',
+        'A pre-test establishes a starting point. Employees can resume a lesson at their last watched second. The post-test unlocks after they finish the module, making the comparison meaningful.',
+        '04-course-progress-analytics',
+        'Instructors can follow progress by module.',
+      ],
+      [
+        'Keep the next step visible',
+        'Employees can see deadlines, use an AI study assistant and download a certificate. Single sign-on and department imports reduce duplicate employee records.',
+        '08-student-dashboard',
+        'The learner dashboard combines due dates and study tools.',
+      ],
+    ],
+    outcome:
+      'A ten-course demo exercises the full training cycle across all three roles. The reporting queries run on both SQLite and MySQL.',
   },
 ];
+
+export function projectPath(slug: string) {
+  return '/work/' + slug;
+}
