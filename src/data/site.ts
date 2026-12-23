@@ -45,6 +45,7 @@ type Project = {
   slug: string;
   title: string;
   category: string;
+  highlight: string;
   model: Model;
   object: string;
   tint: string;
@@ -62,6 +63,7 @@ export const projects: Project[] = [
     slug: 'kassapos',
     title: 'KassaPOS',
     category: 'Offline-first point of sale',
+    highlight: 'Café orders keep moving offline',
     model: 'printer',
     object: 'A thermal printer feeding out a café receipt',
     tint: '#e0e9df',
@@ -95,6 +97,7 @@ export const projects: Project[] = [
     slug: 'voxqueue-tech',
     title: 'VoxQueue',
     category: 'AI audio player',
+    highlight: '2,775 words became 3m 40s of audio',
     model: 'player',
     object: 'An orange portable cassette player with turning reels',
     tint: '#f4e2d3',
@@ -129,6 +132,7 @@ export const projects: Project[] = [
     slug: 'tumpu-biz-id',
     title: 'Tumpu',
     category: 'Small business tools',
+    highlight: 'One checkout concept for three trades',
     model: 'washer',
     object: 'A mint washing machine with a turning drum',
     tint: '#d6e5eb',
@@ -163,6 +167,7 @@ export const projects: Project[] = [
     slug: 'kanso',
     title: 'Kanso',
     category: 'Kanban for people and AI',
+    highlight: '10 tools connect AI agents to the board',
     model: 'board',
     object: 'A Kanban board with a moving orange task',
     tint: '#e6e3f0',
@@ -196,6 +201,7 @@ export const projects: Project[] = [
     slug: 'foundme-ai-id',
     title: 'FoundMe',
     category: 'Digital business cards',
+    highlight: 'One contact link, nine card designs',
     model: 'cards',
     object: 'A fan of three contactless business cards',
     tint: '#e5e8fa',
@@ -230,6 +236,7 @@ export const projects: Project[] = [
     slug: 'pos-custom',
     title: 'POS Custom',
     category: 'Omnichannel retail',
+    highlight: '20+ retail modules in one system',
     model: 'calculator',
     object: 'A retail calculator with moving keys',
     tint: '#e3e8e7',
@@ -263,6 +270,7 @@ export const projects: Project[] = [
     slug: 'dml-lms',
     title: 'DML LMS',
     category: 'Employee learning',
+    highlight: 'A 10-course demo for three roles',
     model: 'books',
     object: 'A stack of training books opening into separate layers',
     tint: '#f0e5d7',

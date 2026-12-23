@@ -6,19 +6,27 @@ import { switzer, azeretMono } from './fonts';
 import './globals.css';
 
 const title = site.name + ' | ' + site.role;
+const banner = {
+  url: '/brand/banner.png',
+  width: 1200,
+  height: 630,
+  alt: 'ahdirmai.id — From Ideas To Solution, since 2022',
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: title, template: '%s | ' + site.name },
   description: site.description,
   alternates: { canonical: './' },
-  openGraph: { type: 'website', siteName: title, images: ['/og.png'] },
-  twitter: { card: 'summary_large_image' },
+  openGraph: { type: 'website', siteName: 'ahdirmai.id', images: [banner] },
+  twitter: { card: 'summary_large_image', images: [banner] },
 };
 
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
+  alternateName: 'ahdirmai.id',
   jobTitle: site.role,
   url: site.url,
   sameAs: [site.github],

@@ -17,17 +17,16 @@ export function Arrow({ direction = 'out' }: { direction?: 'down' | 'up' | 'out'
   );
 }
 
-export function Mark() {
+// Two viewports on the supplied logo keep the wordmark legible at navigation size.
+export function Wordmark() {
   return (
-    <svg
-      className="mark"
-      viewBox="0 0 42 34"
-      width="39"
-      height="32"
-      aria-hidden="true"
-      fill="currentColor"
-    >
-      <path d="M0 30 13 4h8L8 30zm12 0L25 4h8L20 30zm12 0 9-18 9 18h-8l-1-3-1.5 3z" />
+    <svg className="wordmark" viewBox="0 0 328 94" aria-hidden="true" width="164" height="47">
+      <svg viewBox="113 249 71 94" width="71" height="94" overflow="hidden">
+        <image href="/brand/ahdirmai.png" width="540" height="675" />
+      </svg>
+      <svg x="89" y="25" viewBox="188 259 239 43" width="239" height="43" overflow="hidden">
+        <image href="/brand/ahdirmai.png" width="540" height="675" />
+      </svg>
     </svg>
   );
 }

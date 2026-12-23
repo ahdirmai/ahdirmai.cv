@@ -18,7 +18,8 @@ Open [the portfolio](http://127.0.0.1:3000). To check the production build, run 
 - Update identity, jobs, project descriptions and screenshot references in `src/data/site.ts`. Keep the project slugs stable to preserve existing links.
 - Source notes in Indonesian remain in `src/content/work`. The public English case studies are curated separately.
 - Put screenshots in `public/work/<slug>` and record their intrinsic dimensions in `public/work/sizes.json`.
-- Edit the original Three.js meshes in `src/objects`. The studio module handles framing and lighting. The viewer in `src/components/ObjectView.tsx` handles scroll, drag, keyboard controls and fallbacks.
+- Edit the original Three.js meshes in `src/objects`. The studio module handles framing and lighting. The viewer in `src/components/ObjectView.tsx` handles scroll, drag, keyboard controls and fallbacks. The grid shares a renderer across the visible cards in `src/objects/gallery.ts`.
+- The wordmark and banner in `public/brand` are the owner's original PNGs. The header selects the symbol and lettering from the vertical logo. The banner appears on the computer screen, in the footer and in social previews. The artwork reads **ahdirmai.id**. Canonical URLs use **ahdirmai.cv**.
 
 ## Browser checks and assets
 
@@ -29,8 +30,8 @@ npx playwright install chromium
 PORTFOLIO_URL=http://127.0.0.1:3007 npm test
 ```
 
-The browser test checks navigation, all seven scroll animations, the screenshot viewer, keyboard rotation, responsive layouts, motion and data preferences, WebGL fallback and automated accessibility rules. The default test URL is http://127.0.0.1:3000.
+The browser test checks navigation, the brand screen, the three gallery views, all seven scroll animations and model controls, the screenshot viewer, keyboard rotation, responsive layouts, motion and data preferences, WebGL fallback and automated accessibility rules. The default test URL is http://127.0.0.1:3000.
 
-Run `npm run posters` after changing the models. This renders static WebP files from local geometry in headless Chromium. Use `npm run posters -- printer` for one object. With the site running, `npm run preview` refreshes the social sharing image from the home page. Generated images are committed so a regular build requires no browser.
+Run `npm run posters` after changing the models. This renders static WebP files from local geometry in headless Chromium. Use `npm run posters -- printer` for one object. With the site running, `npm run preview` refreshes the alternative homepage preview in `public/og.png`. Generated images are committed so a regular build requires no browser.
 
 See [the UX audit](AUDIT.md) and [design notes](DESIGN.md).

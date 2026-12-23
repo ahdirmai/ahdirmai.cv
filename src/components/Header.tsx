@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Arrow, Mark } from './Icons';
+import { Arrow, Wordmark } from './Icons';
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -19,9 +19,8 @@ export function Header() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="ahdirmai home">
-        <Mark />
-        ahdirmai
+      <Link href="/" className="brand" onClick={() => setOpen(false)} aria-label="ahdirmai.id home">
+        <Wordmark />
       </Link>
       <button
         id="menu-toggle"

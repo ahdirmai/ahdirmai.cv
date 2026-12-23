@@ -38,9 +38,11 @@ export default function Home() {
         />
       </section>
       <Work
-        items={projects.map(({ title, category, slug, model, tint }) => ({
+        items={projects.map(({ title, category, highlight, slug, model, tint, chapters }) => ({
           title,
           category,
+          highlight,
+          cover: '/work/' + slug + '/' + chapters[0][2] + '.webp',
           slug,
           model,
           tint,

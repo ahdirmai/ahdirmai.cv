@@ -6,23 +6,29 @@ People hiring a software engineer should be able to tell what Ridha works on and
 
 Use a small collection of objects from Ridha's work. A personal computer, receipt printer, portable player and other tools make the engineering visible. The original oversized name and highlighter hid the products below the fold. A generic floating shape would tell visitors very little about the work. Pair the name with a tactile desktop computer and let the visitor turn it. Use actual product screenshots for the case studies.
 
-- Porcelain #f8f8f6, ink #181916, graphite #555750, signal orange #ff5924 and divider #deded9. Use orange on the brand and hardware. Product backgrounds take their cues from the object.
+- Use the supplied logo’s paper #f1efe7, ink #11110f, graphite #53534d, signal orange #ff5924 and divider #d4d1c6. The black monogram sits against matching paper. Reserve orange for the hardware, punctuation and reading progress.
 - Switzer for headings and copy. Use Azeret Mono for small readouts and dates.
-- Left-aligned text, two columns on wide screens. Objects use the same camera, surface and light. Keep all words and controls outside the canvas.
+- Left-aligned text, two columns on wide screens. Objects use the same camera, surface and light. Essential information and controls remain available outside the canvas.
 - Never block reading on animation. Keep native scroll, visible focus and a useful static view without WebGL. Respect the motion preference and data saver.
 
 ```
 brand                          work   experience   about   contact
-location and time              interactive computer
+role                           interactive computer
 name
 what I build
 work and GitHub                    rotation control
 
 Selected work                                       display switch
 product object                 product object
-name and category              name and category
+name and outcome               name and outcome
 experience and roles
 about and contact
 ```
 
 Case studies pair a project-specific model with a short summary. Follow with the engineering decision, evidence, product screenshots and links to continue browsing. The object moves with scroll, without capturing wheel or vertical touch gestures.
+
+## References and interaction
+
+The [62folios directory](https://62folios.web.id/) led to two useful approaches. [Fathan Margono](https://62folios.web.id/p/fathan-margono) gives visitors objects to explore. [Evan Yudistira](https://62folios.web.id/p/evan-yudistira) makes outcomes scannable alongside the work. Here each model represents a specific workflow, with a short result or example beside it and an alternative view showing the real product.
+
+The computer switches between its pixel smile and the original banner. A shared renderer animates visible objects in the gallery on scroll, pointer hover and keyboard focus. Each case study lets visitors trigger its demonstration by clicking or tapping the object, pressing Enter or using the action button. The view returns to its scroll position after one pass.

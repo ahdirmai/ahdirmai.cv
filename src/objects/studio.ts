@@ -6,7 +6,7 @@ import { shadow } from './parts';
 const models = { computer, printer, player, washer, cards, board, calculator, books };
 export type Model = keyof typeof models;
 
-export function studio(canvas: HTMLCanvasElement, model: Model) {
+export function studio(canvas: HTMLCanvasElement, model: Model, banner?: HTMLImageElement) {
   // Present completed frames atomically. The last bitmap stays visible between
   // inputs, including when the browser repaints without another render.
   const output = typeof OffscreenCanvas !== 'undefined' && canvas.getContext('bitmaprenderer');
@@ -19,6 +19,30 @@ export function studio(canvas: HTMLCanvasElement, model: Model) {
   });
   if (!context) return;
   const renderer = new T.WebGLRenderer({ canvas: target, context, alpha: true });
+  const subject = createSubject(model, banner);
+  function frame(progress = 0, turn = 0, showBrand = false) {
+    subject.pose(progress, turn, showBrand);
+    renderer.render(subject.scene, subject.camera);
+    if (output && target instanceof OffscreenCanvas)
+      output.transferFromImageBitmap(target.transferToImageBitmap());
+  }
+  function resize(width: number) {
+    renderer.setSize(width, Math.round(width / 1.2), false);
+    if (output) {
+      canvas.width = target.width;
+      canvas.height = target.height;
+    }
+  }
+  function dispose() {
+    subject.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+  return { resize, frame, dispose, target, hit: subject.hit };
+}
+
+// The gallery and the large interactive viewer use the same geometry and lighting.
+export function createSubject(model: Model, banner?: HTMLImageElement) {
   const scene = new T.Scene();
   // Fixed studio framing keeps the poster and live view aligned at every viewport size.
   const camera = new T.OrthographicCamera(-3, 3, 2.5, -2.5, 0.01, 60);
@@ -34,7 +58,7 @@ export function studio(canvas: HTMLCanvasElement, model: Model) {
   const item = new T.Group();
   scene.add(pivot);
   pivot.add(item);
-  const animate = models[model](item);
+  const animate = models[model](item, banner);
   const desktop = model === 'computer';
   const yaw = {
     computer: -0.49,
@@ -91,25 +115,22 @@ export function studio(canvas: HTMLCanvasElement, model: Model) {
     books: 0.18,
   }[model];
 
-  function frame(progress = 0, turn = 0) {
-    animate(progress);
-    pivot.rotation.y = yaw + turn + progress * (desktop ? 0.33 : -yaw * 1.85);
-    pivot.rotation.x = pitch + progress * (desktop ? 0.08 : 0.18);
+  function pose(progress = 0, turn = 0, showBrand = false) {
+    animate(progress, showBrand);
+    pivot.rotation.y = yaw + turn + progress * (desktop ? 0.69 : -yaw * 1.85);
+    pivot.rotation.x = pitch + progress * (desktop ? 0.12 : 0.18);
     // Leave room for moving parts and the wider silhouette during a manual turn.
     const turning = Math.min(1, (1 - Math.cos(turn)) * 3);
     pivot.scale.setScalar(scale * (1 - progress * zoomOut) * (1 - turning * (desktop ? 0.18 : 0.06)));
     pivot.position.copy(origin).multiplyScalar(1 - turning);
     pivot.position.y += 0.075 - progress * lift;
-    renderer.render(scene, camera);
-    if (output && target instanceof OffscreenCanvas)
-      output.transferFromImageBitmap(target.transferToImageBitmap());
   }
-  function resize(width: number) {
-    renderer.setSize(width, Math.round(width / 1.2), false);
-    if (output) {
-      canvas.width = target.width;
-      canvas.height = target.height;
-    }
+  const ray = new T.Raycaster();
+  function hit(x: number, y: number) {
+    ray.setFromCamera(new T.Vector2(x * 2 - 1, 1 - y * 2), camera);
+    return ray
+      .intersectObject(item, true)
+      .some(({ object }) => object.visible && object.renderOrder >= 0);
   }
   function dispose() {
     item.traverse((child) => {
@@ -118,8 +139,6 @@ export function studio(canvas: HTMLCanvasElement, model: Model) {
       child.material.map?.dispose();
       child.material.dispose();
     });
-    renderer.dispose();
-    renderer.forceContextLoss();
   }
-  return { resize, frame, dispose, target };
+  return { camera, scene, pose, hit, dispose };
 }

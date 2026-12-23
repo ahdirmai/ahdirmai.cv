@@ -1,8 +1,8 @@
 :root {
-  --paper: #f8f8f6;
-  --ink: #181916;
-  --muted: #575851;
-  --line: #dcded8;
+  --paper: #f1efe7;
+  --ink: #11110f;
+  --muted: #53534d;
+  --line: #d4d1c6;
   --signal: #ff5924;
   --mono: var(--font-azeret-mono), monospace;
   --gutter: clamp(22px, 6.5vw, 120px);
@@ -106,8 +106,7 @@ h1 {
   margin-left: -0.054em;
 }
 h1 span,
-footer h2 span,
-.mark {
+footer h2 span {
   color: var(--signal);
 }
 h2 {
@@ -154,11 +153,11 @@ h2 {
   letter-spacing: -0.02em;
 }
 .brand {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.044em;
-  gap: 9px;
-  min-height: 44px;
+  min-height: 48px;
+}
+.wordmark {
+  width: clamp(142px, 12.25vw, 178px);
+  height: auto;
 }
 .header nav {
   gap: clamp(28px, 3.2vw, 52px);
@@ -264,6 +263,14 @@ h2 {
   width: 96%;
   justify-self: end;
 }
+.hero .object::before {
+  content: '';
+  position: absolute;
+  inset: -8% -5% 1%;
+  background: radial-gradient(circle, #61504255 0.86px, transparent 1px) center / 8px 8px;
+  mask-image: radial-gradient(ellipse 50% 49% at 50% 50%, #000 24%, transparent 100%);
+  pointer-events: none;
+}
 .object img,
 .object canvas {
   position: absolute;
@@ -326,6 +333,30 @@ h2 {
   width: 16px;
   height: 16px;
 }
+.object-tools .object-action:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline: 3px -7px;
+  padding: 0 9px;
+  width: auto;
+  border-radius: 12px;
+}
+.object-action[hidden] {
+  display: none;
+}
+.object-action[aria-pressed='true'] {
+  color: #9d330b;
+}
+.object-tools .object-action {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #14131052;
+  text-underline-offset: 4px;
+}
+.object-tools .reset {
+  margin-right: -7px;
+}
 
 .work {
   border-top: 1px solid var(--line);
@@ -349,7 +380,7 @@ h2 {
   display: flex;
   gap: 3px;
   padding: 3px;
-  background: #eaeae6;
+  background: #e5e2d8;
   border-radius: 100px;
 }
 .view-switch button {
@@ -383,10 +414,27 @@ h2 {
   display: grid;
   place-items: center;
 }
-.project-art img {
+.project-art .miniature {
   transition: transform 0.55s cubic-bezier(0.2, 0.67, 0.23, 1);
 }
-.grid .project-art img {
+.miniature {
+  position: relative;
+  pointer-events: none;
+}
+.miniature img,
+.miniature canvas {
+  width: 100%;
+  border-radius: inherit;
+}
+.miniature canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.miniature[data-live] img {
+  visibility: hidden;
+}
+.grid .project-art .miniature {
   width: 78%;
   margin-top: 11%;
 }
@@ -419,7 +467,7 @@ h2 {
   aspect-ratio: 3.35;
   justify-items: end;
 }
-.grid li:last-child:nth-child(odd) img {
+.grid li:last-child:nth-child(odd) .miniature {
   width: 37%;
   margin: -0.55% 15% 0 0;
 }
@@ -433,11 +481,28 @@ h2 {
 }
 .list .work-link {
   display: grid;
-  grid-template-columns: 116px 1fr auto;
+  grid-template-columns: 116px 1fr minmax(0, 36%) auto;
   gap: 28px;
   align-items: center;
   padding: 19px 0;
   border-top: 1px solid var(--line);
+}
+.project-result {
+  font-size: clamp(15px, 1.28vw, 20px);
+  color: var(--muted);
+  letter-spacing: -0.02em;
+}
+.grid.screens .project-art .miniature {
+  width: 85%;
+  border-radius: 9px;
+  box-shadow:
+    0 10px 28px -7px #1f1d2438,
+    0 0 0 1px #1417190f;
+  margin: 14% 0 0;
+}
+.grid.screens li:last-child:nth-child(odd) .project-art .miniature {
+  width: 40%;
+  margin: 0 14% 0 0;
 }
 .list .project-art {
   border-radius: 12px;
@@ -536,11 +601,21 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: calc(var(--space) * 0.8);
 }
+.signature {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: calc(var(--space) * 0.8);
+}
+.signature .banner {
+  width: clamp(235px, 23vw, 330px);
+  flex-shrink: 0;
+}
 footer h2 {
   font-size: clamp(48px, 7vw, 100px);
 }
 .email {
-  margin: 21px 0 var(--space);
+  margin: 21px 0 0;
   position: relative;
   gap: 18px;
 }
@@ -571,9 +646,6 @@ footer h2 {
 }
 .colophon a {
   gap: 6px;
-}
-.colophon .mark {
-  width: 27px;
 }
 .colophon .arrow,
 .back .arrow {
@@ -766,7 +838,7 @@ dialog button {
   .view-switch [aria-pressed='false']:hover {
     background: #17191312;
   }
-  .work-link:hover .project-art img {
+  .work-link:hover .project-art .miniature {
     transform: scale(1.065) translateY(-1%);
   }
 }
@@ -789,7 +861,7 @@ dialog button {
   .grid .project-art {
     aspect-ratio: 1.1;
   }
-  .grid .project-art img {
+  .grid .project-art .miniature {
     margin-top: 16%;
   }
   .split {
@@ -819,12 +891,10 @@ dialog button {
     gap: 13px;
   }
   .brand {
-    font-size: 23px;
-    gap: 6px;
     margin-right: auto;
   }
-  .brand .mark {
-    width: 31px;
+  .wordmark {
+    width: min(37vw, 142px);
   }
   .header nav {
     display: none;
@@ -931,7 +1001,7 @@ dialog button {
     gap: 1px;
   }
   .view-switch button {
-    width: 40px;
+    width: 38px;
     height: 40px;
   }
   .grid {
@@ -945,8 +1015,8 @@ dialog button {
     aspect-ratio: 1.13;
     justify-items: center;
   }
-  .grid .project-art img,
-  .grid li:last-child:nth-child(odd) img {
+  .grid .project-art .miniature,
+  .grid li:last-child:nth-child(odd) .miniature {
     width: 76%;
     margin: 15% 0 0;
   }
@@ -964,6 +1034,14 @@ dialog button {
   .project-copy p {
     font-size: 14px;
     margin-top: 3px;
+  }
+  .grid.screens .project-art .miniature,
+  .grid.screens li:last-child:nth-child(odd) .project-art .miniature {
+    width: 86%;
+    margin: 20% 0 0;
+  }
+  .list .project-result {
+    display: none;
   }
   .list .work-link {
     grid-template-columns: 65px 1fr 24px;
@@ -1007,6 +1085,14 @@ dialog button {
   }
   .bio {
     margin-top: 25px;
+  }
+  .signature {
+    display: block;
+  }
+  .signature .banner {
+    margin-top: 48px;
+    width: 210px;
+    margin-left: -11px;
   }
   .email {
     gap: 12px;
@@ -1063,21 +1149,30 @@ dialog button {
   }
 }
 @media (max-width: 370px) {
+  .actions {
+    gap: 18px;
+  }
+  .actions .button {
+    white-space: nowrap;
+    padding-inline: 15px;
+    gap: 8px;
+  }
   .header {
     gap: 5px;
   }
-  .brand {
-    font-size: 20px;
-  }
-  .brand .mark {
-    width: 26px;
+  .wordmark {
+    width: 34vw;
   }
   .contact-link {
     font-size: 13px;
     padding-inline: 10px;
   }
+  .view-switch button {
+    width: 34px;
+    height: 38px;
+  }
   .work h2 {
-    font-size: 26px;
+    font-size: 24px;
   }
   .work h2 sup {
     display: none;
@@ -1085,9 +1180,56 @@ dialog button {
   .email a {
     font-size: 17px;
   }
+  .project-copy p {
+    font-size: 12.5px;
+  }
+  .object-tools {
+    gap: 4px;
+    font-size: 12px;
+  }
   .grid .round {
     width: 35px;
     height: 35px;
+  }
+}
+/* All text is readable without scroll timelines or client JavaScript. */
+@keyframes open-screen {
+  from {
+    transform: perspective(1100px) rotateX(8deg) translateY(30px) scale(0.965);
+  }
+  to {
+    transform: perspective(1100px) rotateX(0) translateY(0) scale(1);
+  }
+}
+@keyframes read-article {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter figure > button,
+    .grid.screens .project-art {
+      transform-origin: center top;
+      animation: open-screen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .case::before {
+      content: '';
+      position: fixed;
+      z-index: 6;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--signal);
+      transform-origin: left;
+      animation: read-article linear both;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1100,7 +1242,7 @@ dialog button {
     transition: none !important;
     animation: none !important;
   }
-  .work-link:hover .project-art img {
+  .work-link:hover .project-art .miniature {
     transform: none;
   }
   .stage {

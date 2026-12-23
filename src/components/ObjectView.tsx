@@ -4,6 +4,26 @@ import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import type { Model } from '@/objects/studio';
 
+const actions: Record<Model, string> = {
+  computer: 'Switch screen',
+  printer: 'Print receipt',
+  player: 'Spin reels',
+  washer: 'Run cycle',
+  cards: 'Fan cards',
+  board: 'Move task',
+  calculator: 'Key in sale',
+  books: 'Lift books',
+};
+
+async function getBanner() {
+  const banner = new window.Image();
+  banner.src = '/brand/banner.png';
+  return banner.decode().then(
+    () => banner,
+    () => undefined,
+  );
+}
+
 export function ObjectView({ model, description }: { model: Model; description: string }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -17,27 +37,44 @@ export function ObjectView({ model, description }: { model: Model; description: 
     let view: ReturnType<typeof import('@/objects/studio').studio> | undefined;
     let pending = 0;
     let turn = 0;
+    let showBrand = false;
     let width = 0;
-    let pointer: { x: number; start: number; id: number } | undefined;
+    let pointer: { x: number; y: number; start: number; id: number; dragged: boolean } | undefined;
+    let replay: number | null = null;
+    const stacked = matchMedia('(max-width:760px)');
     let canvas: HTMLCanvasElement | undefined;
     const section = element.closest('section')!;
 
-    function draw() {
+    function draw(now: number) {
       pending = 0;
       if (!visible || !view || !canvas) return;
       const box = section.getBoundingClientRect();
       // On small screens the object sits below the title. Finish the move
       // before it leaves the viewport, even in a short landscape window.
-      const stacked = matchMedia('(max-width:760px)').matches;
-      const offset = stacked ? element.getBoundingClientRect().top : box.top;
-      const start = stacked ? Math.min(innerHeight * 0.52, 380) : model === 'computer' ? 100 : 190;
-      const end = stacked
+      const offset = stacked.matches ? element.getBoundingClientRect().top : box.top;
+      const start = stacked.matches
+        ? Math.min(innerHeight * 0.52, 380)
+        : model === 'computer'
+          ? 100
+          : 190;
+      const end = stacked.matches
         ? -element.offsetHeight * 0.22
         : Math.min(-135, element.offsetHeight * 0.95 - box.height);
       const progress = Math.max(0, Math.min(1, (start - offset) / (start - end)));
-      const eased = progress * progress * (3 - 2 * progress);
+      let eased = progress * progress * (3 - 2 * progress);
+      if (replay !== null) {
+        // Run once, then hand control back to the current scroll position.
+        const phase = Math.max(0, (now - replay) / 1850);
+        if (phase >= 1) replay = null;
+        else {
+          const blend = Math.min(1, phase / 0.12, (1 - phase) / 0.24);
+          const travel = Math.max(0, Math.min(1, (phase - 0.12) / 0.54));
+          eased += (travel * travel * (3 - 2 * travel) - eased) * blend;
+          request();
+        }
+      }
       try {
-        view.frame(eased, turn);
+        view.frame(eased, turn, showBrand);
         // Keep the poster visible until the renderer has actually drawn a frame.
         if (!element.dataset.ready) element.dataset.ready = 'true';
       } catch {
@@ -58,28 +95,64 @@ export function ObjectView({ model, description }: { model: Model; description: 
     }
     function start(e: PointerEvent) {
       if (!canvas || !e.isPrimary || e.button !== 0) return;
-      pointer = { x: e.clientX, start: turn, id: e.pointerId };
+      pointer = { x: e.clientX, y: e.clientY, start: turn, id: e.pointerId, dragged: false };
       canvas.setPointerCapture(e.pointerId);
     }
     function move(e: PointerEvent) {
       if (pointer?.id !== e.pointerId) return;
+      if (!pointer.dragged && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) < 6) return;
+      pointer.dragged = true;
+      replay = null;
       turn = pointer.start + ((e.clientX - pointer.x) * Math.PI * 1.6) / element.clientWidth;
       request();
+    }
+    function tap(e: PointerEvent) {
+      if (!view || !canvas || pointer?.id !== e.pointerId || pointer.dragged) return;
+      const rect = canvas.getBoundingClientRect();
+      if (view.hit((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height))
+        activate();
     }
     function end() {
       pointer = undefined;
     }
     function keyboard(e: KeyboardEvent) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) activate();
+        return;
+      }
       if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;
       e.preventDefault();
       turn = e.key === 'Home' ? 0 : turn + (e.key === 'ArrowRight' ? 0.27 : -0.27);
       request();
     }
     function reset() {
+      replay = null;
       turn = 0;
       request();
     }
-    const button = element.querySelector('button')!;
+    const button = element.querySelector('.reset')!;
+    const action = element.querySelector<HTMLButtonElement>('.object-action')!;
+    function describe() {
+      const content = showBrand
+        ? 'A vintage desktop displaying the ahdirmai.id logo and tagline'
+        : description;
+      canvas?.setAttribute('aria-label', content);
+      canvas?.setAttribute(
+        'aria-description',
+        'Use arrow keys to rotate and Home to reset.' +
+          (action.hidden ? '' : ' Press Enter to ' + actions[model].toLowerCase() + '.'),
+      );
+    }
+    function activate() {
+      if (action.hidden) return;
+      reset();
+      if (model === 'computer') {
+        showBrand = !showBrand;
+        action.setAttribute('aria-pressed', String(showBrand));
+        describe();
+      } else replay = performance.now();
+    }
     const dimensions = new ResizeObserver(resize);
     function stop() {
       active = false;
@@ -90,6 +163,10 @@ export function ObjectView({ model, description }: { model: Model; description: 
       dimensions.disconnect();
       window.removeEventListener('scroll', request);
       button.removeEventListener('click', reset);
+      action.removeEventListener('click', activate);
+      if (model === 'computer') action.setAttribute('aria-pressed', 'false');
+      replay = null;
+      showBrand = false;
       view?.target.removeEventListener('webglcontextlost', stop);
       view?.dispose();
       view = undefined;
@@ -102,21 +179,28 @@ export function ObjectView({ model, description }: { model: Model; description: 
       if (active || motion.matches || !visible) return;
       active = true;
       try {
-        const { studio } = await import('@/objects/studio');
+        const [{ studio }, banner] = await Promise.all([
+          import('@/objects/studio'),
+          model === 'computer' ? getBanner() : undefined,
+        ]);
         if (!active || !element.isConnected || view) return;
         canvas = document.createElement('canvas');
-        view = studio(canvas, model);
+        view = studio(canvas, model, banner);
         if (!view) return;
-        canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', description + '. Use arrow keys to rotate and Home to reset.');
+        action.hidden = model === 'computer' && !banner;
+        canvas.setAttribute('role', action.hidden ? 'img' : 'button');
+        describe();
         canvas.tabIndex = 0;
         canvas.addEventListener('pointerdown', start);
         canvas.addEventListener('pointermove', move);
+        canvas.addEventListener('pointerup', tap);
+        canvas.addEventListener('pointercancel', end);
         canvas.addEventListener('lostpointercapture', end);
         canvas.addEventListener('keydown', keyboard);
         view.target.addEventListener('webglcontextlost', stop);
         button.addEventListener('click', reset);
-        element.append(canvas);
+        action.addEventListener('click', activate);
+        element.insertBefore(canvas, element.querySelector('.object-tools'));
         resize();
         dimensions.observe(element);
         window.addEventListener('scroll', request, { passive: true });
@@ -162,7 +246,7 @@ export function ObjectView({ model, description }: { model: Model; description: 
           <path d="m10 14 3 3-3 3" />
         </svg>
         Drag to rotate
-        <button type="button" title="Reset rotation" aria-label="Reset rotation">
+        <button className="reset" type="button" title="Reset rotation" aria-label="Reset rotation">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -172,6 +256,29 @@ export function ObjectView({ model, description }: { model: Model; description: 
           >
             <path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7" />
           </svg>
+        </button>
+        <button
+          type="button"
+          className={model === 'computer' ? 'object-action switch-screen' : 'object-action'}
+          aria-pressed={model === 'computer' ? false : undefined}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            {model === 'computer' ? (
+              <>
+                <rect x="2" y="4" width="20" height="14" rx="3" />
+                <path d="M8 21h8M12 18v3m-4-10h8m-3-3 3 3-3 3" />
+              </>
+            ) : (
+              <path d="M6 4 19 12 6 20Z" fill="currentColor" strokeLinejoin="round" />
+            )}
+          </svg>
+          {actions[model]}
         </button>
       </div>
     </div>

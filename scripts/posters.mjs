@@ -13,6 +13,7 @@ try {
         contentType: 'text/html',
         body: `<script type="importmap">{"imports":{"three":"/build/three.module.js","three/addons/":"/examples/jsm/"}}</script>`,
       });
+    if (name === 'brand/banner.png') return route.fulfill({ path: 'public/brand/banner.png' });
     if (!/^[\w./-]+$/.test(name) || name.includes('..')) return route.abort();
     const code = name.endsWith('.js')
       ? await readFile('node_modules/three/' + name, 'utf8')
@@ -27,7 +28,13 @@ try {
     const data = await page.evaluate(async (name) => {
       const { studio } = await import('/studio');
       const canvas = document.createElement('canvas');
-      const studioView = studio(canvas, name);
+      const banner = new Image();
+      if (name === 'computer') {
+        banner.src = '/brand/banner.png';
+        await banner.decode();
+      }
+      const studioView = studio(canvas, name, name === 'computer' ? banner : undefined);
+      if (!studioView) throw new Error('WebGL 2 is required for offline posters');
       studioView.resize(1800);
       studioView.frame();
       const png = canvas.toDataURL();

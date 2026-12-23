@@ -6,7 +6,6 @@ import {
   group,
   label,
   material,
-  panel,
   print,
   shadow,
   screw,
@@ -24,7 +23,7 @@ export function printer(g: T.Group) {
   box(g, ink, 0, 1.698, 0.19, 2.49, 0.147, 0.294, 0.065);
   box(g, coal, 0, 1.76, 0.19, 2.28, 0.031, 0.104, 0.014);
   for (let i = 0; i < 20; i++) box(g, grey, 0, 1.69, -0.97 + i * 0.039, 1.83, 0.014, 0.016, 0.006);
-  box(g, orange, 0.93, 1.69, 0.77, 0.42, 0.09, 0.32, 0.044);
+  const feed = box(g, orange, 0.93, 1.69, 0.77, 0.42, 0.09, 0.32, 0.044);
   for (let i = 0; i < 3; i++)
     dial(g, [orange, ink, ink][i], -0.996 + i * 0.13, 1.09, 1.228, 0.034, 0.025);
   label(g, 'KassaPOS', -0.556, 0.636, 1.228, 1.09, 0.26);
@@ -51,22 +50,27 @@ export function printer(g: T.Group) {
   });
   sheet.side = T.FrontSide;
   sheet.depthWrite = true;
-  const paper = panel(receipt, sheet, 0, 0, 0, 2, 2.38);
   const page = new T.PlaneGeometry(2, 2.38, 1, 36);
-  paper.geometry.dispose();
-  paper.geometry = page;
+  const paper = new T.Mesh(page, sheet);
   const position = page.attributes.position;
-  for (let i = 0; i < position.count; i++) {
-    const t = position.getY(i) + 1.19;
-    position.setY(i, 2.1 * Math.sin(t / 2.1));
-    position.setZ(i, 2.1 * (Math.cos(t / 2.1) - 1));
-  }
   const reverse = new T.Mesh(page, new T.MeshStandardMaterial({ color: '#fffdf8', side: T.BackSide }));
-  receipt.add(reverse);
+  receipt.add(paper, reverse);
   shadow(g, 0, 0, 0, 4.8, 3.76, 0.65);
   return (t: number) => {
-    receipt.scale.y = 0.8 + 0.41 * t;
-    receipt.scale.z = 0.72 + 0.53 * t;
+    // Reveal more of the receipt at a fixed print size as it bends out of the slot.
+    const fraction = 0.62 + 0.38 * t;
+    const radius = 2.75 - 0.52 * t;
+    sheet.map!.repeat.y = fraction;
+    sheet.map!.offset.y = 1 - fraction;
+    for (let i = 0; i < position.count; i++) {
+      const angle = (page.attributes.uv.getY(i) * fraction * 2.38) / radius;
+      position.setY(i, radius * Math.sin(angle));
+      position.setZ(i, radius * (Math.cos(angle) - 1));
+    }
+    position.needsUpdate = true;
+    page.computeVertexNormals();
+    page.computeBoundingSphere();
+    feed.position.y = 1.69 - 0.034 * Math.sin(Math.PI * Math.min(1, t * 4));
   };
 }
 
@@ -227,7 +231,10 @@ export function calculator(root: T.Group) {
   box(g, '#575f7b', 0, 0, 0.118, 2.478, 3.299, 0.331, 0.159);
   box(g, ink, 0, 1.05, 0.291, 2.131, 0.749, 0.111, 0.052);
   box(g, '#bec7ac', 0, 1.05, 0.353, 1.95, 0.594, 0.045);
-  label(g, '128.500', 0.054, 1.046, 0.386, 1.673, 0.49);
+  const sequence = [15, 9, 8, 5, 13, 14]; // + 2 1 5 00 =
+  const screens = ['128.500', '128.500 +', '2', '21', '215', '21.500', '150.000'].map((text) =>
+    label(g, text, 0.054, 1.046, 0.386, 1.673, 0.49),
+  );
   const buttons = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '00', '=', '+'].map(
     (s, i) => {
       const button = group(g, -0.775 + (i % 4) * 0.515, 0.341 - Math.floor(i / 4) * 0.508, 0.316);
@@ -248,7 +255,11 @@ export function calculator(root: T.Group) {
   );
   shadow(root, 0, -0.097, 0, 4.18, 1.9, 0.5);
   return (t: number) => {
-    buttons.forEach((b, i) => (b.position.z = 0.316 - 0.115 * Math.max(0, 1 - Math.abs(t * 16 - i))));
+    const frame = t * sequence.length;
+    const pressed = sequence[Math.floor(frame)];
+    const depth = Math.sin(Math.PI * (frame % 1)) ** 2;
+    buttons.forEach((b, i) => (b.position.z = 0.316 - (i === pressed ? 0.11 * depth : 0)));
+    screens.forEach((s, i) => (s.visible = i === Math.round(frame)));
   };
 }
 

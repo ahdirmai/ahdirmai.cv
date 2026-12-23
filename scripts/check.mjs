@@ -57,14 +57,43 @@ try {
   await audit(p);
   const links = await p.locator('.work-link').evaluateAll((list) => list.map((e) => e.pathname));
   assert.equal(new Set(links).size, 7);
-  const canvas = p.locator('canvas');
+  const canvas = p.locator('.object canvas:visible');
   const resting = await capture(canvas);
+  for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    assert.equal(await p.locator(tag).getAttribute('content'), 'https://ahdirmai.cv/brand/banner.png');
+  }
+  assert.equal(
+    await p.locator('link[rel="canonical"]').evaluate((link) => link.href),
+    'https://ahdirmai.cv/',
+  );
+  await p.locator('footer .banner').evaluate(async (img) => {
+    img.loading = 'eager';
+    await img.decode();
+  });
+  const screen = p.getByRole('button', { name: 'Switch screen', exact: true });
+  await screen.click();
+  await settle(p);
+  assert.equal(await screen.getAttribute('aria-pressed'), 'true');
+  assert.ok(!resting.equals(await capture(canvas)), 'Brand screen must differ from the idle screen');
+  await screen.click();
+  await settle(p);
+  assert.ok(resting.equals(await capture(canvas)), 'Screen switch must be reversible');
+  await canvas.click();
+  assert.equal(
+    await screen.getAttribute('aria-pressed'),
+    'true',
+    'Direct click should activate the model',
+  );
+  await canvas.press('Enter');
+  assert.equal(await screen.getAttribute('aria-pressed'), 'false');
+  await settle(p);
   const rect = await canvas.boundingBox();
   await p.mouse.move(rect.x + 120, rect.y + 160);
   await p.mouse.down();
   await p.mouse.move(rect.x + 260, rect.y + 160, { steps: 4 });
   await p.mouse.up();
   await settle(p);
+  assert.equal(await screen.getAttribute('aria-pressed'), 'false', 'Drag must not toggle the screen');
   assert.ok(!resting.equals(await canvas.screenshot()), 'Drag should rotate the computer');
   await p.getByRole('button', { name: 'Reset rotation' }).click();
   await settle(p);
@@ -75,6 +104,40 @@ try {
   await canvas.press('Home');
   await p.getByRole('link', { name: 'View my work' }).click();
   await p.waitForURL('**/#work');
+  await p.waitForFunction(
+    () => Math.abs(document.querySelector('#work').getBoundingClientRect().top) < 50,
+  );
+  const card = p.locator('.miniature[data-live] canvas').first();
+  await card.waitFor();
+  await p.mouse.move(8, 8);
+  await p.waitForTimeout(400);
+  const cardStart = await capture(card);
+  await p.evaluate(() => window.scrollBy({ top: 90, behavior: 'instant' }));
+  await settle(p);
+  const cardScroll = await capture(card);
+  assert.ok(!cardStart.equals(cardScroll), 'Card model should follow scroll');
+  await p.locator('.work-link').first().hover();
+  await p.waitForTimeout(550);
+  assert.ok(!cardScroll.equals(await capture(card)), 'Hover should move the model');
+  await p.mouse.move(8, 8);
+  await p.getByRole('button', { name: 'Screenshot view' }).click();
+  await p.locator('.miniature canvas').first().waitFor({ state: 'detached' });
+  const covers = p.locator('.screens .work-link img');
+  assert.equal(await covers.count(), 7);
+  await covers.evaluateAll((images) =>
+    Promise.all(
+      images.map((img) => {
+        img.loading = 'eager';
+        return img.decode();
+      }),
+    ),
+  );
+  assert.ok(
+    await covers.evaluateAll((images) =>
+      images.every((img) => new URL(img.src).pathname.startsWith('/work/')),
+    ),
+  );
+  await audit(p);
   await p.getByRole('button', { name: 'List view' }).click();
   assert.equal(await p.locator('.list .work-link').count(), 7);
   await p.getByRole('button', { name: 'Grid view' }).click();
@@ -98,6 +161,12 @@ try {
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await settle(p);
     const initial = await capture(canvas);
+    await p.locator('.case:visible .object-action').click();
+    await p.waitForTimeout(640);
+    assert.ok(!initial.equals(await capture(canvas)), 'Play action should move the model on ' + url);
+    await p.locator('.case:visible .reset').click();
+    await settle(p);
+    assert.ok(initial.equals(await capture(canvas)), 'Reset should stop and restore on ' + url);
     await p.evaluate(() => window.scrollTo({ top: 323, behavior: 'instant' }));
     await settle(p);
     assert.ok(!initial.equals(await capture(canvas)), 'Scroll frame must change on ' + url);
@@ -118,7 +187,10 @@ try {
 
   const mobile = await tab({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await mobile.goto('/');
-  await mobile.locator('canvas').waitFor();
+  await mobile.locator('.object[data-ready] canvas').waitFor();
+  await mobile.locator('.switch-screen').tap();
+  assert.equal(await mobile.locator('.switch-screen').getAttribute('aria-pressed'), 'true');
+  await mobile.locator('.switch-screen').tap();
   await mobile.locator('#menu-toggle').tap();
   await mobile.getByRole('navigation', { name: 'Main' }).getByText('Experience').tap();
   await mobile.waitForURL('**/#experience');

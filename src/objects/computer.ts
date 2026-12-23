@@ -61,7 +61,7 @@ function phosphor() {
   });
 }
 
-export function computer(root: T.Group) {
+export function computer(root: T.Group, banner?: HTMLImageElement) {
   const g = group(root, -0.1, 0, -0.38);
   const warm = '#d5d1c4',
     lip = '#b7b3a6';
@@ -87,31 +87,44 @@ export function computer(root: T.Group) {
   box(g, '#78776e', 0, 1.78, 1.209, 2.45, 1.8, 0.102, 0.05);
   box(g, ink, 0, 1.78, 1.236, 2.38, 1.73, 0.135, 0.067);
   box(g, coal, 0, 1.78, 1.235, 2.31, 1.69, 0.18, 0.09);
-  panel(g, phosphor(), 0, 1.78, 1.328, 2.285, 1.675);
-  // Status light, floppy disk drive, power switch and a three-stripe badge.
+  const smile = panel(g, phosphor(), 0, 1.78, 1.328, 2.285, 1.675);
+  const identity =
+    banner &&
+    panel(
+      g,
+      print(768, 576, (ctx) => {
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 768, 576, 66);
+        ctx.clip();
+        ctx.fillStyle = '#f1efe7';
+        ctx.fillRect(0, 0, 768, 576);
+        ctx.drawImage(banner, 24, 99, 720, 378);
+      }),
+      0,
+      1.78,
+      1.328,
+      2.285,
+      1.675,
+    );
+  // The brand is printed on the bezel, independent of the active screen.
   box(g, lip, 0.61, 0.64, 1.197, 1.19, 0.115, 0.018, 0.009);
   box(g, coal, 0.61, 0.64, 1.211, 1.13, 0.067, 0.016, 0.008);
   box(g, grey, 1.09, 0.526, 1.2, 0.18, 0.058, 0.04, 0.01);
   dial(g, ink, -0.13, 0.64, 1.2, 0.047, 0.019);
   dial(g, new T.MeshBasicMaterial({ color: '#ff762e' }), -0.13, 0.64, 1.215, 0.032, 0.018);
-  for (let i = 0; i < 3; i++)
-    box(
-      g,
-      [orange, '#fa9833', '#4b4840'][i],
-      -1.16 + i * 0.07,
-      0.63,
-      1.202,
-      0.052,
-      0.151,
-      0.02,
-      0.006,
-    ).rotation.z = -0.25;
-  label(g, 'ahdirmai', -0.72, 0.63, 1.208, 0.47, 0.135);
+  if (banner) {
+    const badge = print(1104, 398, (ctx) => ctx.drawImage(banner, -63, -97));
+    badge.premultipliedAlpha = true;
+    badge.blending = T.MultiplyBlending;
+    panel(g, badge, -0.84, 0.63, 1.208, 0.74, 0.266);
+  } else {
+    label(g, 'ahdirmai.id', -0.84, 0.63, 1.208, 0.64, 0.14);
+  }
   const rear = group(g, 0, 0, -1.186);
   rear.rotation.y = Math.PI;
   for (let i = 0; i < 10; i++) box(rear, '#686861', 0, 1.15 + i * 0.11, 0, 1.78, 0.04, 0.014, 0);
   box(rear, ink, 0, 0.65, 0, 1.05, 0.24, 0.02);
-  label(rear, 'RFJ   /   2026', 0, 2.42, 0.01, 0.91, 0.16);
+  label(rear, 'AHDIRMAI.ID   /   SINCE 2022', 0, 2.42, 0.01, 1.88, 0.16);
   // Mechanical keyboard with distinct key widths, inset switch plate and cable.
   const kb = group(g, -0.12, 0.15, 2.07);
   kb.rotation.x = 0.09;
@@ -173,7 +186,11 @@ export function computer(root: T.Group) {
   shadow(g, 0, 0.001, 0.06, 4.9, 3.87, 0.65);
   shadow(g, -0.1, 0.002, 2.12, 3.72, 1.55, 0.68);
   shadow(g, 1.8, 0.002, 1.88, 1.02, 1.31, 0.55);
-  return (t: number) => {
+  return (t: number, showBrand = false) => {
+    if (identity) {
+      smile.visible = !showBrand;
+      identity.visible = showBrand;
+    }
     kb.position.z = 2.07 + t * 0.08;
   };
 }
